@@ -61,7 +61,7 @@ const readingSurfaces = [
     name: "consulting dictionary",
     open: async (page: Page) => {
       await page.goto("/");
-      await page.getByRole("button", { name: /コンサル実務辞典を開く/ }).click();
+      await page.getByRole("button", { name: /コンサル実務辞典/ }).click();
     },
   },
   { name: "takken dictionary", open: async (page: Page) => page.goto("/takken/glossary") },
