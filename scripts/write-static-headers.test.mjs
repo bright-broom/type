@@ -10,3 +10,17 @@ test("the static export carries every security header the Next.js server sends",
   assert.match(rendered, /\/sw\.js\n {2}Cache-Control: no-cache, no-store, must-revalidate/);
   assert.match(rendered, /\/_next\/static\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
 });
+
+test("the iOS shell's meta policy is the header policy minus header-only directives", async () => {
+  const { metaContentSecurityPolicy } = await import("../app/content-security-policy.ts");
+  const header = SECURITY_HEADERS.find(({ key }) => key === "Content-Security-Policy")?.value ?? "";
+  const meta = metaContentSecurityPolicy();
+  assert.doesNotMatch(meta, /frame-ancestors/);
+  assert.equal(
+    meta,
+    header
+      .split("; ")
+      .filter((directive) => !directive.startsWith("frame-ancestors"))
+      .join("; "),
+  );
+});

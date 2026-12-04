@@ -43,5 +43,15 @@ export function useTrainingSetSelectors() {
     [selectors],
   );
 
-  return { selectors, load, pending, error };
+  /**
+   * Abandons an in-flight load. Starting another set, leaving the home screen, or
+   * opening an overlay must not let a late import start a session behind the player.
+   */
+  const cancel = useCallback(() => {
+    requestRef.current += 1;
+    setPending(false);
+    setError(null);
+  }, []);
+
+  return { selectors, load, cancel, pending, error };
 }

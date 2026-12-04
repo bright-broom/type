@@ -96,3 +96,19 @@ export function addDailyScore(existing: ReadonlyArray<DailyScore>, record: Dated
     right.dateKey.localeCompare(left.dateKey),
   );
 }
+
+/**
+ * Validates stored summaries, keeps one entry per date, and derives `day` from
+ * the date key so a tampered or half-written entry cannot be counted twice.
+ */
+export function normalizeDailyScores(values: ReadonlyArray<unknown>): DailyScore[] {
+  const byDate = new Map<string, DailyScore>();
+  for (const value of values) {
+    if (!isDailyScore(value) || byDate.has(value.dateKey)) continue;
+    const [year, month, day] = value.dateKey.split("-").map(Number) as [number, number, number];
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) continue;
+    byDate.set(value.dateKey, { ...value, day });
+  }
+  return [...byDate.values()].sort((left, right) => right.dateKey.localeCompare(left.dateKey));
+}

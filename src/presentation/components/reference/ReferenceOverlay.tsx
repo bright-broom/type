@@ -22,6 +22,7 @@ type ReferenceOverlayProps = {
   appearance: AppearanceSettings;
   appearanceReady: boolean;
   sessions: ReadonlyArray<CompletedSession>;
+  retainedSessions: ReadonlyArray<CompletedSession>;
   dailyScores: ReadonlyArray<DailyScore>;
   onAppearanceChange: (appearance: AppearanceSettings) => void;
   onBack: () => void;
@@ -34,6 +35,7 @@ export function ReferenceOverlay({
   appearance,
   appearanceReady,
   sessions,
+  retainedSessions,
   dailyScores,
   onAppearanceChange,
   onBack,
@@ -51,7 +53,15 @@ export function ReferenceOverlay({
     return <SettingsScreen appearance={appearance} onChange={onAppearanceChange} onBack={onBack} />;
   }
   if (overlay === "history") {
-    return <HistoryScreen sessions={sessions} dailyScores={dailyScores} onBack={onBack} onSave={onSave} />;
+    return (
+      <HistoryScreen
+        sessions={sessions}
+        retainedSessions={retainedSessions}
+        dailyScores={dailyScores}
+        onBack={onBack}
+        onSave={onSave}
+      />
+    );
   }
   return overlay === "takken" ? (
     <TakkenGlossary onBack={onBack} onStart={() => onStart("takken")} />

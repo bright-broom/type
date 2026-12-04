@@ -16,4 +16,4 @@ IndexedDB and cloud persistence were deferred because the MVP data volume is sma
 
 ## Consequences
 
-History and settings are device-local, but local storage is not treated as a secure vault. Storage exceptions cannot crash play, a legacy record cannot retain unnecessary typed detail after migration, and a later adapter can migrate to another store. The calendar can outlive detailed session rows; when detail has expired, the UI says so instead of implying that no practice occurred.
+History and settings are device-local, but local storage is not treated as a secure vault. Storage exceptions cannot crash play, a legacy record cannot retain unnecessary typed detail after migration, and a later adapter can migrate to another store. The calendar can outlive detailed session rows; when detail has expired, the UI says so instead of implying that no practice occurred. Daily summaries use their own key, `typeloop:daily-scores`, so a build that predates them cannot erase them while rewriting `typeloop:data`; a missing or corrupt entry is rebuilt from the retained sessions.

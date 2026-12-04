@@ -6,6 +6,7 @@
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { RELEASE_HEADER, SECURITY_HEADERS, SERVICE_WORKER_CACHE_CONTROL } from "../next.config.ts";
 
 /** Hashed build output never changes under the same URL. */
@@ -21,7 +22,8 @@ export function renderStaticHeaders(securityHeaders, releaseHeader) {
   ].join("\n\n");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compared as URLs so a checkout path with spaces or Japanese still runs the CLI.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const outputDirectory = process.argv[2] ?? "out";
   await writeFile(join(outputDirectory, "_headers"), renderStaticHeaders(SECURITY_HEADERS, RELEASE_HEADER));
   console.log(`Wrote ${join(outputDirectory, "_headers")}`);

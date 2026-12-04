@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicyDirectives } from "./app/content-security-policy.ts";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 export function resolveReleaseCommit(
@@ -14,22 +15,7 @@ export const RELEASE_COMMIT = resolveReleaseCommit(
   process.env.GITHUB_SHA,
   process.env.WORKERS_CI_COMMIT_SHA,
 );
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  "script-src 'self' 'unsafe-inline'" + (isDevelopment ? " 'unsafe-eval'" : ""),
-  "script-src-attr 'none'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "media-src 'self' blob:",
-  "worker-src 'self' blob:",
-  "manifest-src 'self'",
-].join("; ");
+const contentSecurityPolicy = contentSecurityPolicyDirectives({ development: isDevelopment }).join("; ");
 
 export const SECURITY_HEADERS = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
