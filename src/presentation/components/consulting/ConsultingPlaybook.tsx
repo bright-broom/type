@@ -36,7 +36,6 @@ export function ConsultingPlaybook({ onBack, onStart }: { onBack: () => void; on
           ← ホームへ
         </button>
         <div>
-          <span className="section-index">CONSULTING PLAYBOOK</span>
           <h1>コンサル実務辞典</h1>
           <p>
             全{playbook.stats.sheetCount}セクション・{playbook.stats.nonemptyCellCount.toLocaleString("ja-JP")}

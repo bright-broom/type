@@ -23,7 +23,6 @@ export function AssessmentResultScreen({
       data-result-root
       tabIndex={-1}
     >
-      <span className="section-index">ASSESSMENT COMPLETE</span>
       <h1>
         {result.score.correct}
         <small> / {result.score.total}</small>
@@ -44,7 +43,7 @@ export function AssessmentResultScreen({
       {review.length > 0 ? (
         <section className="assessment-review" aria-labelledby="review-heading">
           <div>
-            <span className="section-index">REVIEW</span>
+            <span className="section-index">見直し</span>
             <h2 id="review-heading">復習する問題</h2>
           </div>
           {review.map((question) => {

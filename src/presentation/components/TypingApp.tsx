@@ -221,11 +221,10 @@ export function TypingApp({ initialOverlay = "none" }: { initialOverlay?: AppOve
       <TypingInput inputRef={typingFieldRef} active={active} onText={session.typeText} />
 
       <footer className="site-footer">
-        <span>TYPELOOP / 60 SEC TRAINING</span>
+        <span>入力した文字は送信されず、記録はこの端末にだけ保存されます。</span>
         <Link className="footer-link" href="/privacy">
           プライバシー
         </Link>
-        <span>LOCAL FIRST · NO ACCOUNT</span>
       </footer>
     </div>
   );

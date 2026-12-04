@@ -128,7 +128,7 @@ test("the installed static shell remains interactive from root and deep URLs off
     if (!expectedOfflinePrefetch) failedRequests.push(`${failure} ${request.url()}`);
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /60秒で、.*昨日より軽く。/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "60秒、ローマ字で打つ。" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await expect
     .poll(() =>
@@ -139,7 +139,7 @@ test("the installed static shell remains interactive from root and deep URLs off
   await page.getByRole("button", { name: "表示設定" }).click();
   await page.getByRole("radio", { name: /テーマ：\s*ライト/ }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "modern");
-  await expect.poll(() => hasOnlyThemeColor(page, "#f5f3ed")).toBe(true);
+  await expect.poll(() => hasOnlyThemeColor(page, "#edf1ef")).toBe(true);
   await page.getByRole("button", { name: /戻る/ }).click();
   await expect(page).toHaveURL(/\/$/);
 
@@ -148,8 +148,8 @@ test("the installed static shell remains interactive from root and deep URLs off
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "modern");
     await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
-    await expect.poll(() => hasOnlyThemeColor(page, "#f5f3ed")).toBe(true);
-    await expect(page.getByRole("heading", { name: /60秒で、.*昨日より軽く。/ })).toBeVisible();
+    await expect.poll(() => hasOnlyThemeColor(page, "#edf1ef")).toBe(true);
+    await expect(page.getByRole("heading", { name: "60秒、ローマ字で打つ。" })).toBeVisible();
     await page.getByRole("button", { name: /60秒練習する/ }).click();
     await expect(page.locator(".countdown-shell")).toBeVisible();
 
@@ -158,7 +158,7 @@ test("the installed static shell remains interactive from root and deep URLs off
     await expect(page.locator(".glossary-entry")).toHaveCount(1);
     await page.getByRole("button", { name: /ホームへ/ }).click();
     await expect(page).toHaveURL(/\/takken$/);
-    await expect(page.getByRole("heading", { name: /覚える。解く。/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "宅建試験の対策" })).toBeVisible();
 
     await page.goto("/takken/glossary?concept=takken-term-001", { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "用語を練習" }).click();

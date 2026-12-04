@@ -47,7 +47,6 @@ export function HistoryScreen({ sessions: allSessions, dailyScores, onBack, onSa
           ← 戻る
         </button>
         <div>
-          <span className="section-index">LOCAL HISTORY</span>
           <h1>練習の記録</h1>
           <p>直近の変化を確認して、次の60秒で改善することを1つだけ決めましょう。</p>
         </div>

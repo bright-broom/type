@@ -1,45 +1,38 @@
 import Link from "next/link";
-import { formatEditionDate, TAKKEN_EDITION, TAKKEN_EXAM_YEAR } from "../../src/content/takken/takken-edition.ts";
+import { formatEditionDate, TAKKEN_EDITION } from "../../src/content/takken/takken-edition.ts";
 import { PageShell } from "../../src/presentation/components/layout/PageShell.tsx";
 
 export default function TakkenHomePage() {
   return (
     <PageShell width="assessment" className="takken-hub assessment-reading-shell">
       <section className="takken-hub-hero">
-        <span className="section-index">TYPELOOP / TAKKEN {TAKKEN_EXAM_YEAR}</span>
-        <h1>
-          覚える。解く。
-          <br />
-          <em>また戻る。</em>
-        </h1>
-        <p>用語タイピングと4択演習をつなぎ、理解できていない論点を反復する宅建学習スペースです。</p>
+        <h1>宅建試験の対策</h1>
+        <p>問題を解いて弱い分野を見つけ、用語集とタイピングで覚え直す。その往復のための場所です。</p>
       </section>
-      <section className="takken-path-grid" aria-label="宅建学習メニュー">
-        <Link href="/takken/practice">
-          <span>01 / PRACTICE</span>
-          <h2>10問演習</h2>
-          <p>分野を選び、回答直後に解説を確認。</p>
-          <strong>始める →</strong>
-        </Link>
-        <Link href="/takken/mock">
-          <span>02 / SIMULATION</span>
-          <h2>本番模試</h2>
-          <p>50問120分、または5問免除45問110分。</p>
-          <strong>設定する →</strong>
-        </Link>
-        <Link href="/takken/glossary">
-          <span>03 / REFERENCE</span>
-          <h2>宅建用語集</h2>
-          <p>{TAKKEN_EDITION.label}・全446語を検索して確認。</p>
-          <strong>調べる →</strong>
-        </Link>
-        <Link href="/?training=takken">
-          <span>04 / TYPING</span>
-          <h2>用語タイピング</h2>
-          <p>覚え直した用語を60秒で定着。</p>
-          <strong>練習する →</strong>
-        </Link>
-      </section>
+      <nav className="takken-path-list" aria-label="宅建学習メニュー">
+        <h2>問題を解く</h2>
+        <ul>
+          <li>
+            <Link href="/takken/practice">10問演習</Link>
+            <p>分野を選んで10問。1問ごとに解説を確認できます。</p>
+          </li>
+          <li>
+            <Link href="/takken/mock">本番模試</Link>
+            <p>50問120分、または登録講習修了者向けの45問110分。</p>
+          </li>
+        </ul>
+        <h2>用語を覚える</h2>
+        <ul>
+          <li>
+            <Link href="/takken/glossary">宅建用語集</Link>
+            <p>{TAKKEN_EDITION.label}の446語を分野・重要度で検索できます。</p>
+          </li>
+          <li>
+            <Link href="/?training=takken">用語タイピング</Link>
+            <p>覚え直した用語を60秒のタイピングで繰り返します。</p>
+          </li>
+        </ul>
+      </nav>
       <aside className="takken-exam-facts">
         <div>
           <span>試験日</span>

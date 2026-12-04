@@ -6,7 +6,6 @@ export function PrivacyScreen() {
   return (
     <PageShell width="reading" className={styles.root}>
       <header className={styles.heading}>
-        <span className="section-index">PRIVACY &amp; SAFETY</span>
         <h1>プライバシーと安全性</h1>
         <p>TypeLoopは、アカウントや外部送信を前提にしないローカルファーストの学習アプリです。</p>
       </header>

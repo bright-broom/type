@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./AppHeader.module.css";
 
 type AppHeaderProps = {
@@ -36,7 +37,10 @@ export function AppHeader({
         </span>
         <span>TypeLoop</span>
       </button>
-      <div className="header-actions">
+      <nav className="header-actions" aria-label="メインメニュー">
+        <Link className="header-link" href="/takken">
+          宅建
+        </Link>
         {onShowHistory ? (
           <button className="header-link" type="button" data-focus-key="header-history" onClick={onShowHistory}>
             記録
@@ -58,7 +62,7 @@ export function AppHeader({
           <span aria-hidden="true">{soundEnabled ? "♪" : "×"}</span>
           <span>{soundEnabled ? "サウンド ON" : "サウンド OFF"}</span>
         </button>
-      </div>
+      </nav>
     </header>
   );
 }

@@ -17,7 +17,6 @@ export function AssessmentLauncher({
   if (experience === "practice") {
     return (
       <PageShell width="assessment" className="assessment-launcher assessment-reading-shell">
-        <span className="section-index">10 QUESTION PRACTICE</span>
         <h1>理解を確かめる、10問。</h1>
         <p className="assessment-lede">回答直後に正誤と解説を確認できます。間違えた概念から用語学習へ戻れます。</p>
         <label className="assessment-field">
@@ -41,7 +40,6 @@ export function AssessmentLauncher({
   }
   return (
     <PageShell width="assessment" className="assessment-launcher assessment-reading-shell">
-      <span className="section-index">FULL SIMULATION</span>
       <h1>本番と同じ時間配分で。</h1>
       <p className="assessment-lede">提出まで正解を表示せず、未回答と見直しを管理します。途中で時計は止まりません。</p>
       <div className="assessment-mode-grid">

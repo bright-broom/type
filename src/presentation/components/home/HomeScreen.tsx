@@ -1,7 +1,9 @@
 import Link from "next/link";
-import type { CompletedSession, SessionTrainingSet } from "../../../application/session/session-types.ts";
+import type { CSSProperties } from "react";
+import type { CompletedSession } from "../../../application/session/session-types.ts";
 import type { TrainingSet } from "../../../domain/prompts/prompt-types.ts";
 import { PageShell } from "../layout/PageShell.tsx";
+import { PRACTICE_MODES, practiceMode, sampleRomaji } from "./practice-modes.ts";
 import styles from "./HomeScreen.module.css";
 
 type HomeScreenProps = {
@@ -19,26 +21,16 @@ type HomeScreenProps = {
   startError?: string | null;
 };
 
-const MODES: ReadonlyArray<{
-  id: TrainingSet;
-  label: string;
-  detail: string;
-}> = [
-  { id: "japanese", label: "日本語", detail: "基礎と日常語" },
-  { id: "consulting", label: "コンサル", detail: "実務用語" },
-  { id: "takken", label: "宅建", detail: "試験用語" },
-  { id: "git", label: "Git", detail: "公式コマンド" },
-  { id: "tokyo", label: "東京地名", detail: "駅・川・公園など" },
-];
+/** Share of the sample romaji the highlighter covers, as if typing were under way. */
+const SAMPLE_TYPED_RATIO = 0.45;
 
-const MODE_LABELS: Record<SessionTrainingSet, string> = {
-  japanese: "日本語",
-  consulting: "コンサル用語",
-  takken: "宅建用語",
-  git: "Gitコマンド",
-  tokyo: "東京地名",
-  retired: "終了したモード",
-};
+function latestFor(
+  trainingSet: TrainingSet,
+  history: ReadonlyArray<CompletedSession>,
+  retainedHistory: ReadonlyArray<CompletedSession>,
+): CompletedSession | undefined {
+  return [...history, ...retainedHistory].find((session) => (session.trainingSet ?? "japanese") === trainingSet);
+}
 
 export function HomeScreen({
   best,
@@ -54,191 +46,123 @@ export function HomeScreen({
   startPending = false,
   startError = null,
 }: HomeScreenProps) {
-  const selectedModeLabel = MODE_LABELS[selectedMode];
-  const progressHistory = [...history, ...retainedHistory].filter(
-    (session, index, sessions) => sessions.findIndex((candidate) => candidate.id === session.id) === index,
-  );
-  const selectedModeHistory = progressHistory.filter(
-    (completedSession) => (completedSession.trainingSet ?? "japanese") === selectedMode,
-  );
-  const latest = selectedModeHistory[0];
-
-  const nextFocus = latest
-    ? latest.metrics.accuracy >= 97
-      ? "精度は安定。次は一定のリズムを意識。"
-      : "速さより正確さ。ミスを1つ減らすところから。"
-    : "まずは60秒。結果を見て次の一手を決めよう。";
+  const mode = practiceMode(selectedMode);
+  const romaji = sampleRomaji(mode);
+  const typedLength = Math.max(1, Math.round(romaji.length * SAMPLE_TYPED_RATIO));
+  const latest = latestFor(selectedMode, history, retainedHistory);
+  const sampleStyle = { "--sample-typed-steps": typedLength } as CSSProperties;
 
   return (
     <PageShell width="default" spacing="none" className={styles.home} data-home-root tabIndex={-1}>
-      <section className={styles.primary} aria-labelledby="hero-title">
-        <div className={styles.intro}>
-          <div className={styles.eyebrow}>
-            <span /> NO LOGIN · START IN ONE TAP
-          </div>
-          <h1 className={styles.title} id="hero-title">
-            60秒で、
-            <br />
-            <em>昨日より軽く。</em>
-          </h1>
-          <p className={styles.lede}>迷う時間をなくして、正確さとリズムだけに集中するタイピング習慣。</p>
-        </div>
+      <header className={styles.intro}>
+        <h1 id="hero-title">60秒、ローマ字で打つ。</h1>
+        <p>表示された言葉をローマ字で入力します。登録は不要で、記録はこの端末にだけ残ります。</p>
+      </header>
 
-        {aborted ? (
-          <p className={styles.notice} role="status">
-            セッションを終了しました。モードを選んですぐ再開できます。
+      {aborted ? (
+        <p className={styles.notice} role="status">
+          練習を途中で終了しました。続けるときは、もう一度はじめてください。
+        </p>
+      ) : null}
+
+      <section className={styles.practice} id="quick-start" aria-labelledby="mode-title" tabIndex={-1}>
+        <h2 id="mode-title" className="a11y-only">
+          練習する言葉を選ぶ
+        </h2>
+        <fieldset className={styles.modes} aria-label="練習モード">
+          {PRACTICE_MODES.map((option) => (
+            <label className={styles.mode} data-mode-option key={option.id}>
+              <input
+                type="radio"
+                name="training-mode"
+                value={option.id}
+                checked={selectedMode === option.id}
+                data-start-shortcut="true"
+                onChange={() => onSelectMode(option.id)}
+              />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <figure className={styles.sheet} aria-labelledby="sample-caption">
+          <div className={styles.cells} aria-hidden="true">
+            {Array.from(mode.sample.text).map((character, index) => (
+              <span key={`${mode.id}-${index}`}>{character}</span>
+            ))}
+          </div>
+          <p className={styles.romaji} key={mode.id} style={sampleStyle}>
+            <span className="a11y-only">{mode.sample.text}の入力例：</span>
+            <mark>{romaji.slice(0, typedLength)}</mark>
+            {romaji.slice(typedLength)}
+          </p>
+          <figcaption id="sample-caption">{mode.detail}</figcaption>
+        </figure>
+
+        <div className={styles.startRow}>
+          <button
+            className={`primary-button ${styles.startButton}`}
+            type="button"
+            onClick={onStart}
+            disabled={startPending}
+          >
+            <span>{startPending ? "データを読み込んでいます…" : `${mode.name}を60秒練習する`}</span>
+            <kbd>Enter</kbd>
+          </button>
+          <section className={styles.record} aria-label="前回の記録" aria-live="polite">
+            {latest ? (
+              <>
+                <dl>
+                  <div>
+                    <dt>前回</dt>
+                    <dd>{latest.metrics.wpm} WPM</dd>
+                  </div>
+                  <div>
+                    <dt>精度</dt>
+                    <dd>{latest.metrics.accuracy}%</dd>
+                  </div>
+                  <div>
+                    <dt>自己ベスト</dt>
+                    <dd>{best?.score.toLocaleString("ja-JP") ?? "—"}点</dd>
+                  </div>
+                </dl>
+                <button className="text-button" data-focus-key="home-history" type="button" onClick={onShowHistory}>
+                  記録をすべて見る
+                </button>
+              </>
+            ) : (
+              <p>{mode.name}の記録はまだありません。1回目のスコアがここに出ます。</p>
+            )}
+          </section>
+        </div>
+        {startError ? (
+          <p className={styles.notice} role="alert">
+            {startError}
           </p>
         ) : null}
-
-        <section className={styles.quickStart} id="quick-start" aria-labelledby="mode-title" tabIndex={-1}>
-          <div className={styles.sectionHeading}>
-            <div>
-              <span className={styles.sectionIndex}>QUICK START</span>
-              <h2 id="mode-title">練習モードを選ぶ</h2>
-            </div>
-            <span>各60秒</span>
-          </div>
-          <fieldset className={styles.modePicker} aria-label="練習モード">
-            {MODES.map((mode) => (
-              <label
-                className={`${styles.modeOption} ${selectedMode === mode.id ? styles.modeOptionSelected : ""}`}
-                data-mode-option
-                key={mode.id}
-              >
-                <input
-                  type="radio"
-                  name="training-mode"
-                  value={mode.id}
-                  checked={selectedMode === mode.id}
-                  data-start-shortcut="true"
-                  onChange={() => onSelectMode(mode.id)}
-                />
-                <span>{mode.label}</span>
-                <small>{mode.detail}</small>
-              </label>
-            ))}
-          </fieldset>
-          <div className={styles.startRow}>
-            <button
-              className={`primary-button ${styles.startButton}`}
-              type="button"
-              onClick={onStart}
-              disabled={startPending}
-            >
-              <span>{startPending ? "データを読み込んでいます…" : `${selectedModeLabel}を60秒練習する`}</span>
-              <kbd>Enter</kbd>
-            </button>
-            <p>
-              {selectedModeLabel}を選択中 <i aria-hidden="true" /> 記録は端末内に保存
-            </p>
-          </div>
-          {startError ? (
-            <p className={styles.notice} role="alert">
-              {startError}
-            </p>
-          ) : null}
-        </section>
       </section>
 
-      <div className={styles.support}>
-        <aside className={styles.progress} aria-label="トレーニング進捗">
-          <header className={styles.progressHeader}>
-            <div>
-              <span className={styles.progressKicker}>YOUR PROGRESS</span>
-              <h2 aria-live="polite">{latest ? `${selectedModeLabel}の前回記録` : `${selectedModeLabel}を始めよう`}</h2>
-            </div>
-            {history.length > 0 ? (
-              <button data-focus-key="home-history" type="button" onClick={onShowHistory}>
-                すべて見る <span aria-hidden="true">→</span>
-              </button>
-            ) : null}
-          </header>
-
-          {latest ? (
-            <>
-              <div className={styles.progressPrimary}>
-                <span>LAST WPM</span>
-                <strong>{latest.metrics.wpm}</strong>
-                <small>前回の記録</small>
-              </div>
-              <div className={styles.progressMetrics}>
-                <div>
-                  <span>精度</span>
-                  <strong>{latest.metrics.accuracy}%</strong>
-                </div>
-                <div>
-                  <span>ベストスコア</span>
-                  <strong>{best?.score.toLocaleString("ja-JP") ?? "—"}</strong>
-                </div>
-                <div>
-                  <span>最近の記録</span>
-                  <strong>{selectedModeHistory.length}</strong>
-                </div>
-              </div>
-            </>
-          ) : (
-            <ol className={styles.onboardingSteps}>
-              <li>
-                <span>01</span>
-                <strong>モードを選ぶ</strong>
-              </li>
-              <li>
-                <span>02</span>
-                <strong>60秒だけ集中</strong>
-              </li>
-              <li>
-                <span>03</span>
-                <strong>結果から1つ改善</strong>
-              </li>
-            </ol>
-          )}
-
-          <div className={styles.progressInsight}>
-            <span>NEXT FOCUS</span>
-            <p>{nextFocus}</p>
-          </div>
-          <p className={styles.privacyNote}>
-            <span aria-hidden="true">●</span> 集計は端末内だけ。入力内容は保存しません。
-          </p>
-        </aside>
-
-        <section className={styles.resources} aria-labelledby="resource-title">
-          <div className={styles.sectionHeading}>
-            <div>
-              <span className={styles.sectionIndex}>REFERENCE</span>
-              <h2 id="resource-title">言葉を見てから練習</h2>
-            </div>
-            <span>端末内で検索</span>
-          </div>
-          <div className={styles.resourceGrid}>
-            <Link className={styles.resourceItem} href="/takken">
-              <span>宅建試験対策</span>
-              <small>10問演習・本番模試</small>
-              <i aria-hidden="true">→</i>
-            </Link>
-            <button
-              className={styles.resourceItem}
-              data-focus-key="home-playbook"
-              type="button"
-              onClick={onShowPlaybook}
-            >
-              <span>コンサル実務辞典</span>
-              <small>327語</small>
-              <i aria-hidden="true">→</i>
+      <section className={styles.reference} aria-labelledby="reference-title">
+        <h2 id="reference-title">調べてから練習する</h2>
+        <ul>
+          <li>
+            <Link href="/takken">宅建試験対策</Link>
+            <span>10問演習と本番形式の模試</span>
+          </li>
+          <li>
+            <button data-focus-key="home-takken" type="button" onClick={onShowTakkenGlossary}>
+              宅建用語集
             </button>
-            <button
-              className={styles.resourceItem}
-              data-focus-key="home-takken"
-              type="button"
-              onClick={onShowTakkenGlossary}
-            >
-              <span>宅建用語集</span>
-              <small>446語</small>
-              <i aria-hidden="true">→</i>
+            <span>446語を分野や重要度で検索</span>
+          </li>
+          <li>
+            <button data-focus-key="home-playbook" type="button" onClick={onShowPlaybook}>
+              コンサル実務辞典
             </button>
-          </div>
-        </section>
-      </div>
+            <span>用語の意味と使いどころ</span>
+          </li>
+        </ul>
+      </section>
     </PageShell>
   );
 }

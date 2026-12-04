@@ -65,17 +65,17 @@ export function AssessmentQuestionScreen({
     <PageShell width="session" spacing="compact" className="assessment-session-shell">
       <header className="assessment-session-status">
         <div>
-          <span>QUESTION</span>
+          <span>問題</span>
           <strong>
             {attempt.currentIndex + 1} / {questions.length}
           </strong>
         </div>
         <div className="assessment-timer" role="timer" aria-label="残り時間">
-          <span>TIME</span>
+          <span>残り時間</span>
           <strong>{formatTime(remainingMs)}</strong>
         </div>
         <div>
-          <span>ANSWERED</span>
+          <span>回答済み</span>
           <strong>{answeredCount}</strong>
         </div>
       </header>
@@ -168,7 +168,6 @@ export function AssessmentQuestionScreen({
             setConfirmation(null);
           }}
         >
-          <span className="section-index">CONFIRM</span>
           <h2 id="assessment-confirm-title">
             {confirmation === "submit" ? "この内容で採点しますか？" : "セッションを終了しますか？"}
           </h2>
