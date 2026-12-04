@@ -9,7 +9,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "TYPELOOP_STATIC_EXPORT=1 next build && node --experimental-strip-types scripts/write-static-headers.mjs out",
     "start": "next start",
+    "ios:sync": "npm run build:static && cap sync ios",
+    "ios:open": "cap open ios",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test:unit && npm run test:integration",
@@ -51,6 +54,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
     "@eslint/js": "9.39.5",
     "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "1.65.1",
@@ -77,6 +83,9 @@
     "test-exclude": {
       "glob": "^14.0.2",
       "minimatch": "^11.0.1"
+    },
+    "@capacitor/cli": {
+      "tar": "^8.1.2"
     }
   }
 }

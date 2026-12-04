@@ -150,7 +150,20 @@ def main() -> None:
     seen_targets: set[str] = set()
     header_words = {"term", "title", "category", "english", "consulting dictionary"}
 
+    # Rows above the column header ("ID" / "Term / Acronym") are the sheet's title
+    # banner; importing them showed a sentence while asking for "416 filter".
+    header_index = next(
+        (
+            int(row["index"])
+            for row in dictionary["rows"]
+            if any(str(cell["value"]).strip() == "ID" for cell in row["cells"])
+        ),
+        0,
+    )
+
     for row in dictionary["rows"]:
+        if int(row["index"]) <= header_index:
+            continue
         candidates = []
         for cell in row["cells"]:
             value = str(cell["value"]).strip()

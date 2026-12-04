@@ -1,4 +1,3 @@
-import type { SessionTrainingSet } from "../../../application/session/session-types.ts";
 import type { TrainingSet } from "../../../domain/prompts/prompt-types.ts";
 import { createTypingState, getTypingGuide } from "../../../domain/typing/typing-matcher.ts";
 
@@ -50,12 +49,6 @@ export const PRACTICE_MODES: ReadonlyArray<PracticeMode> = [
     sample: { text: "下北沢駅", reading: "しもきたざわえき" },
   },
 ];
-
-const RETIRED_NAME = "終了したモード";
-
-export function practiceModeName(trainingSet: SessionTrainingSet): string {
-  return PRACTICE_MODES.find((mode) => mode.id === trainingSet)?.name ?? RETIRED_NAME;
-}
 
 export function practiceMode(trainingSet: TrainingSet): PracticeMode {
   return PRACTICE_MODES.find((mode) => mode.id === trainingSet) ?? (PRACTICE_MODES[0] as PracticeMode);
