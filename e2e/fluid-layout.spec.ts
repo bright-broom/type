@@ -41,7 +41,7 @@ const SCREENS: ReadonlyArray<LayoutScreen> = [
     width: "wide",
     open: async (page) => {
       await page.goto("/");
-      await page.getByRole("button", { name: /コンサル実務辞典を開く/ }).click();
+      await page.getByRole("button", { name: /コンサル実務辞典/ }).click();
       await page.getByRole("heading", { name: "コンサル実務辞典" }).waitFor();
     },
   },
@@ -216,7 +216,7 @@ test("the centered loading shell keeps the same fluid contract", async ({ browse
   });
 
   try {
-    await page.getByRole("button", { name: /コンサル実務辞典を開く/ }).click();
+    await page.getByRole("button", { name: /コンサル実務辞典/ }).click();
     const loadingShell = page.locator("main.playbook-loading");
     await expect(loadingShell).toHaveAttribute("data-layout-shell", "wide");
     await expect(loadingShell).toHaveCSS("display", "grid");
