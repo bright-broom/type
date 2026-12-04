@@ -31,7 +31,7 @@ test("Codex advisory is manually selected and stays read-only", () => {
   assert.equal(checkout.with.ref, "${{ github.event.repository.default_branch }}");
   assert.equal(checkout.with["persist-credentials"], false);
   const codex = adviseSteps.find((step) => step.id === "codex");
-  assert.equal(codex.uses, "openai/codex-action@c385816875cc2fc8e033ed9d1cba96f8c331210e");
+  assert.equal(codex.uses, "openai/codex-action@4aac6da4b686168e147798ca841cf64ff0f027b8");
   assert.equal(codex.with["permission-profile"], ":read-only");
   assert.equal(codex.with["safety-strategy"], "drop-sudo");
   assert.equal(codex.with["output-file"], "codex-ci-advisory.md");
@@ -51,7 +51,7 @@ test("weekly metrics are read-only, scheduled, and retained as evidence", () => 
     "pull-requests": "read",
   });
   const upload = metrics.jobs.report.steps.at(-1);
-  assert.equal(upload.uses, "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a");
+  assert.equal(upload.uses, "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9");
   assert.equal(upload.with["retention-days"], 90);
   assert.doesNotMatch(JSON.stringify(metrics), /contents":"write|pull-requests":"write/);
 });
