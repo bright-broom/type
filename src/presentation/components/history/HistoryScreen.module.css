@@ -74,8 +74,8 @@
   display: block;
   color: var(--content-muted);
   font:
-    680 var(--font-micro) var(--font-geist-mono),
-    monospace;
+    680 var(--font-caption) var(--font-geist-sans),
+    sans-serif;
   letter-spacing: var(--history-card-label-tracking);
 }
 
@@ -120,8 +120,8 @@
 .row i {
   color: var(--focus-accent);
   font:
-    normal 650 var(--font-micro) var(--font-geist-mono),
-    monospace;
+    normal 650 var(--font-caption) var(--font-geist-sans),
+    sans-serif;
 }
 
 .row strong {
@@ -132,8 +132,8 @@
   min-height: var(--history-label-min-height);
   color: var(--content-muted);
   font:
-    680 var(--font-micro) var(--font-geist-mono),
-    monospace;
+    680 var(--font-caption) var(--font-geist-sans),
+    sans-serif;
   letter-spacing: var(--history-label-tracking);
 }
 
@@ -224,8 +224,8 @@
     content: attr(data-label);
     color: var(--content-muted);
     font:
-      680 var(--font-micro) var(--font-geist-mono),
-      monospace;
+      680 var(--font-caption) var(--font-geist-sans),
+      sans-serif;
     letter-spacing: var(--history-card-label-tracking);
   }
 

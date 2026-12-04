@@ -77,7 +77,7 @@ const screens: ReadonlyArray<AccessibilityScreen> = [
     name: "takken assessment hub",
     open: async (page) => {
       await page.goto("/takken");
-      await page.getByRole("heading", { name: /覚える。解く。/ }).waitFor();
+      await page.getByRole("heading", { name: "宅建試験の対策" }).waitFor();
     },
   },
   {

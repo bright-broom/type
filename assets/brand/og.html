@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        background: #111a2e;
+        color: #e6eaf2;
+        font-family: "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 96px;
+        box-sizing: border-box;
+      }
+      h1 {
+        font-size: 76px;
+        margin: 0 0 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .cells {
+        display: flex;
+        margin-bottom: 22px;
+      }
+      .cells span {
+        width: 88px;
+        height: 88px;
+        border: 2px solid #2e3b5a;
+        margin-right: -2px;
+        display: grid;
+        place-items: center;
+        font-size: 56px;
+      }
+      .r {
+        font:
+          500 34px "DejaVu Sans Mono",
+          monospace;
+        letter-spacing: 0.06em;
+        color: #a0abc1;
+      }
+      .r mark {
+        background: #c9dc6a;
+        color: #111a2e;
+      }
+      .b {
+        position: absolute;
+        right: 96px;
+        top: 72px;
+        font: 700 34px sans-serif;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="b">
+      <svg width="40" height="40" viewBox="0 0 64 64">
+        <rect x="15" y="31" width="9" height="17" rx="2" fill="#E6EAF2" />
+        <rect x="27.5" y="23" width="9" height="25" rx="2" fill="#C9DC6A" />
+        <rect x="40" y="15" width="9" height="33" rx="2" fill="#E6EAF2" /></svg
+      >TypeLoop
+    </div>
+    <h1>60秒、ローマ字で打つ。</h1>
+    <div class="cells"><span>下</span><span>北</span><span>沢</span><span>駅</span></div>
+    <div class="r"><mark>shimokita</mark>zawaeki</div>
+  </body>
+</html>

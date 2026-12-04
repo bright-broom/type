@@ -66,6 +66,12 @@ export function TypingApp({ initialOverlay = "none" }: { initialOverlay?: AppOve
     }
   }, [session.clock.status, session.result]);
 
+  // Opening an overlay abandons a pending lazy start so it cannot begin behind the overlay.
+  const { cancelPendingStart } = session;
+  useEffect(() => {
+    if (overlay !== "none") cancelPendingStart();
+  }, [cancelPendingStart, overlay]);
+
   /**
    * A software keyboard only opens while a user gesture is still being handled, so
    * the field is focused synchronously from the tap that starts or resumes play.
@@ -170,6 +176,7 @@ export function TypingApp({ initialOverlay = "none" }: { initialOverlay?: AppOve
             appearance={appearance}
             appearanceReady={browserReady}
             sessions={session.history}
+            retainedSessions={session.retainedHistory}
             dailyScores={session.dailyScores}
             onAppearanceChange={updateAppearance}
             onBack={closeOverlay}
@@ -208,7 +215,10 @@ export function TypingApp({ initialOverlay = "none" }: { initialOverlay?: AppOve
           history={session.history}
           retainedHistory={session.retainedHistory}
           selectedMode={selectedTrainingSet}
-          onSelectMode={setSelectedTrainingSet}
+          onSelectMode={(trainingSet) => {
+            cancelPendingStart();
+            setSelectedTrainingSet(trainingSet);
+          }}
           onStart={() => start(selectedTrainingSet)}
           onShowPlaybook={() => navigateOverlay("playbook", "push", "home-playbook")}
           onShowTakkenGlossary={() => navigateOverlay("takken", "push", "home-takken")}
@@ -221,11 +231,10 @@ export function TypingApp({ initialOverlay = "none" }: { initialOverlay?: AppOve
       <TypingInput inputRef={typingFieldRef} active={active} onText={session.typeText} />
 
       <footer className="site-footer">
-        <span>TYPELOOP / 60 SEC TRAINING</span>
+        <span>入力した文字は送信されず、記録はこの端末にだけ保存されます。</span>
         <Link className="footer-link" href="/privacy">
           プライバシー
         </Link>
-        <span>LOCAL FIRST · NO ACCOUNT</span>
       </footer>
     </div>
   );

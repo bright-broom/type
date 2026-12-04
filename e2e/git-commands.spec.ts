@@ -7,7 +7,7 @@ test("Git mode starts a directly typable command session", async ({ page }) => {
   await expect(gitMode).toBeChecked();
   await page.getByRole("button", { name: /60秒練習する/ }).click();
 
-  await expect(page.locator(".prompt-reading")).toHaveText("GIT COMMAND");
+  await expect(page.locator(".prompt-reading")).toHaveText("Gitコマンド");
   const command = (await page.getByRole("heading", { level: 1 }).textContent()) ?? "";
   expect(command).toMatch(/^(?:git [a-z0-9-]+|gitk|gitweb|scalar)$/);
   await expect(page.locator(".roman-line")).toHaveAttribute("aria-label", `入力: ${command}`);

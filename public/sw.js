@@ -1,4 +1,4 @@
-const CACHE_NAME = "typeloop-shell-2026-08-23-v6";
+const CACHE_NAME = "typeloop-shell-2026-12-04-v7";
 const RESTRICTED_LEGACY_CACHES = new Set(["typeloop-shell-2026-08-21-v3", "typeloop-shell-2026-08-21-v4"]);
 const ROUTE_INVENTORY = "/application-routes.json";
 const SHELL_ASSETS = [

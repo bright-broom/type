@@ -14,3 +14,31 @@ test("Tokyo place mode lazy-loads and starts a typable session", async ({ page }
   await page.keyboard.type(remaining[0] ?? "");
   await expect(page.locator(".roman-typed")).not.toHaveText("");
 });
+
+test("starting another mode while place names load is not taken over when they arrive", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  let releaseChunks = () => {};
+  const chunksReleased = new Promise<void>((resolve) => {
+    releaseChunks = resolve;
+  });
+  // Only lazily requested chunks are held: everything the home screen needs has loaded.
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await chunksReleased;
+    await route.continue();
+  });
+
+  await page.locator("label[data-mode-option]").filter({ hasText: "東京地名" }).click();
+  await page.getByRole("button", { name: /東京地名を60秒練習する/ }).click();
+  await expect(page.getByRole("button", { name: "データを読み込んでいます…" })).toBeDisabled();
+
+  await page.locator("label[data-mode-option]").filter({ hasText: "日本語" }).click();
+  await page.getByRole("button", { name: "日本語を60秒練習する" }).click();
+  releaseChunks();
+  await page.clock.fastForward(4_000);
+
+  await expect(page.locator(".roman-line")).toBeVisible();
+  await page.waitForTimeout(500);
+  // Japanese prompts carry no description; every Tokyo prompt names its category in one.
+  await expect(page.locator(".prompt-description")).toHaveCount(0);
+});

@@ -23,7 +23,6 @@ export function AssessmentHistoryScreen() {
   const progress = summarizeCategoryProgress(session.history.map(({ score }) => score));
   return (
     <PageShell width="assessment" className="assessment-history-shell assessment-reading-shell">
-      <span className="section-index">LOCAL HISTORY</span>
       <h1>試験記録</h1>
       <p className="assessment-lede">結果はこの端末だけに保存されます。</p>
       {session.attempt ? (
@@ -38,7 +37,6 @@ export function AssessmentHistoryScreen() {
       {progress.length > 0 ? (
         <section className="assessment-progress-summary" aria-labelledby="progress-summary-title">
           <div>
-            <span className="section-index">WEAKNESS FIRST</span>
             <h2 id="progress-summary-title">累計の分野別正答率</h2>
           </div>
           {progress.map((category) => (

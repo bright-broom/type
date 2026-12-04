@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 import browserThemeColors from "@/src/presentation/theme/browser-theme-colors.generated.json";
 
+// Required for `output: "export"`; the manifest never varies per request.
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",

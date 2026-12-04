@@ -2,19 +2,18 @@
 
 ## Reporting a vulnerability
 
-This repository is private, so its GitHub advisory flow is not reachable by general product
-users. Public distribution remains blocked until an owner provisions and verifies a public
-policy plus a private reporting channel independent of repository access. Do not publish
+Report vulnerabilities privately through GitHub's **Security → Report a vulnerability**
+form on this public repository (private vulnerability reporting is enabled). Do not publish
 exploit details, personal information, credentials, or user data in a public Issue.
 
-The eventual private report should include the affected URL or revision, a minimal
+A report should include the affected URL or revision, a minimal
 reproduction, security impact, and any safe remediation suggestion. This repository does
 not currently operate a bug-bounty program.
 
 ## Supported version
 
-Only the current production version and the latest `main` revision receive security
-updates. Preview deployments and older local installations are not separately supported.
+Only the current production version, the latest `main` revision, and the latest App Store
+build receive security updates. Preview deployments and older local installations are not separately supported.
 
 ## Product boundary
 

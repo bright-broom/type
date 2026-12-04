@@ -49,3 +49,7 @@ yarn-error.log*
 /outputs/
 /work/
 *.tsbuildinfo
+
+# Python bytecode written when the agent hook tests run
+__pycache__/
+*.pyc

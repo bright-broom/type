@@ -29,7 +29,7 @@ test("browser Back restores the home task and its invoking control", async ({ pa
 
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: /60秒で、.*昨日より軽く。/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "60秒、ローマ字で打つ。" })).toBeVisible();
   await expect(trigger).toBeFocused();
 
   await page.goForward();
@@ -42,7 +42,7 @@ test("a direct reference route has a deterministic in-app home return", async ({
   await page.goto("/consulting");
   await page.getByRole("button", { name: /ホームへ/ }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: /60秒で、.*昨日より軽く。/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "60秒、ローマ字で打つ。" })).toBeVisible();
   await expect(page.locator("[data-home-root]")).toBeFocused();
 });
 

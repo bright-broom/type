@@ -13,13 +13,8 @@
   margin: var(--space-1) 0 var(--space-2);
   color: var(--content-strong);
   font-size: var(--assessment-hero-size);
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: var(--tracking-tight);
-}
-
-.takken-hub-hero h1 em {
-  color: var(--content-muted);
-  font-style: normal;
 }
 
 .assessment-lede,
@@ -35,33 +30,58 @@
   padding-bottom: var(--space-5);
 }
 
-.takken-path-grid {
+.takken-path-list {
+  margin-top: var(--space-4);
+}
+
+.takken-path-list h2 {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--content-muted);
+  font-size: var(--font-label);
+  font-weight: 700;
+}
+
+.takken-path-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--modern-border-strong);
+}
+
+.takken-path-list li {
+  border-bottom: var(--modern-border);
+  padding-block: var(--space-2);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-top: var(--space-5);
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
 }
 
-.takken-path-grid > a {
-  min-height: 220px;
-  border: var(--modern-border);
-  border-radius: var(--modern-card-radius);
-  padding: var(--assessment-card-padding);
-  color: var(--content-primary);
-  background: var(--modern-surface);
-  box-shadow: var(--modern-shadow-card);
-  text-decoration: none;
-  transition:
-    transform var(--assessment-transition),
-    border-color var(--assessment-transition);
+.takken-path-list a {
+  color: var(--content-strong);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.3em;
 }
 
-.takken-path-grid > a:hover {
-  border-color: var(--focus-accent);
-  transform: translateY(var(--modern-hover-lift));
+.takken-path-list a:hover {
+  text-decoration-color: currentColor;
 }
 
-.takken-path-grid span,
+.takken-path-list p {
+  margin: 0;
+  color: var(--content-secondary);
+  line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .takken-path-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .assessment-session-status span,
 .assessment-question-meta > span,
 .assessment-history-list li > span,
@@ -70,22 +90,6 @@
   font-size: var(--font-label);
   font-weight: 760;
   letter-spacing: var(--tracking-label);
-}
-
-.takken-path-grid h2 {
-  margin: var(--space-2) 0 var(--space-1);
-  color: var(--content-strong);
-  font-size: 1.75rem;
-}
-
-.takken-path-grid p {
-  min-height: 3.4em;
-  color: var(--content-secondary);
-  line-height: 1.7;
-}
-
-.takken-path-grid strong {
-  color: var(--focus-accent);
 }
 
 .takken-exam-facts,
@@ -584,13 +588,8 @@
     gap: var(--space-1);
   }
 
-  .takken-path-grid,
   .takken-exam-facts {
     grid-template-columns: 1fr;
-  }
-
-  .takken-path-grid > a {
-    min-height: auto;
   }
 
   .assessment-session-status {

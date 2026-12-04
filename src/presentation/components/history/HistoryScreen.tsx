@@ -16,20 +16,28 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("ja-JP", {
 
 type HistoryScreenProps = {
   sessions: ReadonlyArray<CompletedSession>;
+  /** Every stored session (up to 50); a date filter searches these, not only the recent list. */
+  retainedSessions: ReadonlyArray<CompletedSession>;
   dailyScores: ReadonlyArray<DailyScore>;
   onBack: () => void;
   onSave: () => Promise<boolean>;
 };
 
-export function HistoryScreen({ sessions: allSessions, dailyScores, onBack, onSave }: HistoryScreenProps) {
+export function HistoryScreen({
+  sessions: recentSessions,
+  retainedSessions,
+  dailyScores,
+  onBack,
+  onSave,
+}: HistoryScreenProps) {
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1);
   });
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const sessions = selectedDateKey
-    ? allSessions.filter((session) => localDateKey(session.endedAt) === selectedDateKey)
-    : allSessions;
+    ? retainedSessions.filter((session) => localDateKey(session.endedAt) === selectedDateKey)
+    : recentSessions;
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const bestWpm = sessions.reduce((best, session) => Math.max(best, session.metrics.wpm), 0);
   const averageWpm = sessions.length
@@ -47,7 +55,6 @@ export function HistoryScreen({ sessions: allSessions, dailyScores, onBack, onSa
           ← 戻る
         </button>
         <div>
-          <span className="section-index">LOCAL HISTORY</span>
           <h1>練習の記録</h1>
           <p>直近の変化を確認して、次の60秒で改善することを1つだけ決めましょう。</p>
         </div>
@@ -90,7 +97,7 @@ export function HistoryScreen({ sessions: allSessions, dailyScores, onBack, onSa
             <strong>{bestWpm}</strong>
           </div>
           <p>
-            直近 <span>{sessions.length}</span> セッションを表示
+            {selectedDateKey ? "選んだ日の" : "直近"} <span>{sessions.length}</span> セッションを表示
           </p>
         </section>
       ) : null}

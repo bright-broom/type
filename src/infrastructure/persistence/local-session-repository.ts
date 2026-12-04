@@ -2,14 +2,13 @@ import type { AppSettings } from "../../application/settings/app-settings.ts";
 import type { CompletedSession } from "../../application/session/session-types.ts";
 import type { TrainingSet } from "../../domain/prompts/prompt-types.ts";
 import type { SessionRepository } from "../../application/ports/session-repository.ts";
-import { addDailyScore, type DailyScore } from "../../domain/analytics/daily-score-calendar.ts";
+import type { DailyScore } from "../../domain/analytics/daily-score-calendar.ts";
+import { readDailyScores, recordDailyScore } from "./local-daily-score-store.ts";
 import { minimizeCompletedSession } from "../../application/session/session-retention.ts";
 import { emptyEnvelope, migrateEnvelope, STORAGE_VERSION, type StorageEnvelope } from "./storage-envelope.ts";
 
 export const STORAGE_KEY = "typeloop:data";
 const MAX_SESSIONS = 50;
-/** Ten years of calendar days; the summary is a few dozen bytes per day. */
-const MAX_DAILY_SCORE_DAYS = 3_660;
 
 function readStorage(): StorageEnvelope {
   if (typeof window === "undefined") return emptyEnvelope();
@@ -37,16 +36,17 @@ function writeStorage(value: StorageEnvelope): void {
 export class LocalSessionRepository implements SessionRepository {
   async save(session: CompletedSession): Promise<void> {
     const data = readStorage();
+    // Before the session list grows, so a first-ever backfill does not count it twice.
+    recordDailyScore(data.sessions, session);
     writeStorage({
       ...data,
       version: STORAGE_VERSION,
       sessions: [minimizeCompletedSession(session), ...data.sessions].slice(0, MAX_SESSIONS),
-      dailyScores: addDailyScore(data.dailyScores, session).slice(0, MAX_DAILY_SCORE_DAYS),
     });
   }
 
   async getDailyScores(): Promise<DailyScore[]> {
-    return readStorage().dailyScores;
+    return readDailyScores(readStorage().sessions);
   }
 
   async getAll(): Promise<CompletedSession[]> {

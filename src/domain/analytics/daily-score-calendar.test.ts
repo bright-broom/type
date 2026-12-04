@@ -76,3 +76,18 @@ test("excludes other months and unusable persisted values", () => {
   assert.equal(scores.size, 0);
   assert.equal(localDateKey(Number.NaN), null);
 });
+
+test("normalizeDailyScores drops duplicates, impossible dates, and a mismatched day", async () => {
+  const { normalizeDailyScores } = await import("./daily-score-calendar.ts");
+  const normalized = normalizeDailyScores([
+    { dateKey: "2026-02-03", day: 9, bestScore: 10, sessionCount: 1 },
+    { dateKey: "2026-02-03", day: 3, bestScore: 99, sessionCount: 4 },
+    { dateKey: "2026-02-30", day: 30, bestScore: 5, sessionCount: 1 },
+    { dateKey: "2026-02-04", day: 4, bestScore: 20, sessionCount: 2 },
+    "corrupt",
+  ]);
+  assert.deepEqual(normalized, [
+    { dateKey: "2026-02-04", day: 4, bestScore: 20, sessionCount: 2 },
+    { dateKey: "2026-02-03", day: 3, bestScore: 10, sessionCount: 1 },
+  ]);
+});

@@ -5,8 +5,8 @@ import type { TypingFeedback } from "../../../application/session/session-types.
 import { PageShell } from "../layout/PageShell.tsx";
 
 const DIRECT_INPUT_LABELS = {
-  consulting: "CONSULTING TERM",
-  git: "GIT COMMAND",
+  consulting: "コンサル用語",
+  git: "Gitコマンド",
 } as const;
 
 type GameScreenProps = {
@@ -30,7 +30,7 @@ export function GameScreen(props: GameScreenProps) {
     props.feedback === "unsupported"
       ? "かな入力を受け取りました — 英数字キーボードに切り替えてください"
       : props.feedback === "miss"
-        ? "ミス — 正しいキーからそのまま続けられます"
+        ? "ミス。正しいキーを押せば、そのまま続きから打てます"
         : "";
   return (
     <PageShell width="game" spacing="none" className={`game-shell feedback-${props.feedback ?? "none"}`}>

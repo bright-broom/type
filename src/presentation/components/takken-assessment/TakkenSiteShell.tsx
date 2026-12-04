@@ -13,6 +13,9 @@ export function TakkenSiteShell({ children }: { children: React.ReactNode }) {
           <span>TypeLoop</span>
         </Link>
         <nav className="header-actions" aria-label="宅建学習ナビゲーション">
+          <Link className="header-link" href="/">
+            タイピング
+          </Link>
           <Link className="header-link" href="/takken">
             宅建ホーム
           </Link>
@@ -23,11 +26,10 @@ export function TakkenSiteShell({ children }: { children: React.ReactNode }) {
       </header>
       {children}
       <footer className="site-footer">
-        <span>TYPELOOP / TAKKEN ASSESSMENT</span>
+        <span>問題はTypeLoopのオリジナルです。回答の記録はこの端末にだけ保存されます。</span>
         <Link className="footer-link" href="/privacy">
           プライバシー
         </Link>
-        <span>LOCAL FIRST · ORIGINAL QUESTIONS</span>
       </footer>
     </div>
   );

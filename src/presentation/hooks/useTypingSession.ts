@@ -53,7 +53,7 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
     sessionClock.createSessionState(),
   );
   const selectorLoader = useTrainingSetSelectors();
-  const { selectors, load: loadSelector } = selectorLoader;
+  const { selectors, load: loadSelector, cancel: cancelPendingStart } = selectorLoader;
   const firstPrompt = JAPANESE_PROMPTS[0];
   const [typingSession, setTypingSession] = useState<TypingSessionState>(() =>
     createTypingSessionState(firstPrompt, "japanese"),
@@ -144,6 +144,7 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
     (requestedSet: TrainingSet = "japanese") => {
       const loaded = selectors.get(requestedSet);
       if (loaded) {
+        cancelPendingStart();
         begin(loaded, requestedSet);
         return;
       }
@@ -151,7 +152,7 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
         if (selector) begin(selector, requestedSet);
       });
     },
-    [begin, loadSelector, selectors],
+    [begin, cancelPendingStart, loadSelector, selectors],
   );
 
   useEffect(() => {
@@ -220,16 +221,23 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
 
   const pause = useCallback(() => dispatch({ type: "PAUSE", now: runtime.monotonicNow() }), [runtime]);
   const resume = useCallback(() => dispatch({ type: "RESUME", now: runtime.monotonicNow() }), [runtime]);
-  const abort = useCallback(() => dispatch({ type: "ABORT", now: runtime.monotonicNow() }), [runtime]);
-  const home = useCallback(() => dispatch({ type: "RESET" }), []);
+  const abort = useCallback(() => {
+    cancelPendingStart();
+    dispatch({ type: "ABORT", now: runtime.monotonicNow() });
+  }, [cancelPendingStart, runtime]);
+  const home = useCallback(() => {
+    cancelPendingStart();
+    dispatch({ type: "RESET" });
+  }, [cancelPendingStart]);
   const escape = useCallback(() => {
     if (clock.status === "playing") pause();
     else if (clock.status === "paused") resume();
   }, [clock.status, pause, resume]);
   const enter = useCallback(() => {
+    if (selectorLoader.pending) return;
     if (["idle", "finished", "aborted"].includes(clock.status)) start(typingSession.trainingSet);
     else if (clock.status === "paused") resume();
-  }, [clock.status, resume, start, typingSession.trainingSet]);
+  }, [clock.status, resume, selectorLoader.pending, start, typingSession.trainingSet]);
   const toggleSound = useCallback(() => {
     setSettings((current) => {
       const next = { ...current, soundEnabled: !current.soundEnabled };
@@ -262,6 +270,7 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
     retainedHistory,
     dailyScores,
     startPending: selectorLoader.pending,
+    cancelPendingStart,
     startError: selectorLoader.error,
     best: bests[typingSession.trainingSet],
     bests,

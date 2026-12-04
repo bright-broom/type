@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import type { CompletedSession } from "../../application/session/session-types.ts";
 import type { TrainingSet } from "../../domain/prompts/prompt-types.ts";
+import { DAILY_SCORES_KEY } from "./local-daily-score-store.ts";
 import { LocalSessionRepository, STORAGE_KEY } from "./local-session-repository.ts";
 
 class MemoryStorage {
@@ -206,4 +207,22 @@ test("envelopes written before the calendar backfill daily scores from sessions"
 
   const daily = await new LocalSessionRepository().getDailyScores();
   assert.deepEqual(daily, [{ dateKey: "2026-05-03", day: 3, bestScore: 120, sessionCount: 1 }]);
+});
+
+test("daily summaries survive an older build rewriting the session envelope", async () => {
+  const storage = new MemoryStorage();
+  const repository = new LocalSessionRepository();
+  useStorage(storage);
+  const base = new Date(2026, 6, 1, 12).getTime();
+  const DAY_MS = 86_400_000;
+  for (let index = 0; index < 3; index += 1) {
+    await repository.save({ ...session(`r-${index}`, 10 + index), endedAt: base + index * DAY_MS });
+  }
+
+  // An older build keeps only the fields it knows and drops the older sessions.
+  const envelope = JSON.parse(storage.getItem(STORAGE_KEY) ?? "{}");
+  storage.setItem(STORAGE_KEY, JSON.stringify({ ...envelope, sessions: envelope.sessions.slice(0, 1) }));
+
+  assert.equal((await repository.getDailyScores()).length, 3);
+  assert.ok(storage.getItem(DAILY_SCORES_KEY));
 });

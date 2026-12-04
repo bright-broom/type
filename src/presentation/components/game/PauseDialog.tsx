@@ -10,7 +10,7 @@ export function PauseDialog({ onResume, onAbort }: PauseDialogProps) {
   return (
     <div className="dialog-backdrop" role="presentation">
       <section className="pause-dialog" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-        <span className="dialog-kicker">SESSION PAUSED</span>
+        <span className="dialog-kicker">一時停止中</span>
         <h2 id="pause-title">ひと休み。</h2>
         <p>タイマーは止まっています。呼吸を整えたら再開しましょう。</p>
         <button ref={resumeButton} className="primary-button" type="button" onClick={onResume}>

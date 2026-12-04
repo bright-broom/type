@@ -43,8 +43,8 @@ test("home remains operable across layout equivalence classes", async ({ browser
     const failures = observePageFailures(page);
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /60秒で、.*昨日より軽く。/ })).toBeVisible();
-    await expect(page.getByText("迷う時間をなくして、正確さとリズムだけに集中するタイピング習慣。")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "60秒、ローマ字で打つ。" })).toBeVisible();
+    await expect(page.getByText(/表示された言葉をローマ字で入力します。/)).toBeVisible();
     const japaneseMode = page.getByRole("radio", { name: /日本語/ });
     const consultingMode = page.getByRole("radio", { name: /コンサル/ });
     await expect(japaneseMode).toBeChecked();
@@ -67,7 +67,7 @@ test("home fits within standard laptop first views", async ({ browser }) => {
     await page.goto("/");
 
     await expect(page.getByRole("button", { name: /60秒練習する/ })).toBeInViewport();
-    await expect(page.getByRole("heading", { name: "言葉を見てから練習" })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "調べてから練習する" })).toBeInViewport();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1))
       .toBe(true);
@@ -85,8 +85,8 @@ test("returning-user progress also fits the laptop first view", async ({ browser
   await page.clock.fastForward(65_000);
   await page.getByRole("button", { name: "ホームへ" }).click();
 
-  await expect(page.getByRole("heading", { name: "日本語の前回記録" })).toBeInViewport();
-  await expect(page.getByRole("heading", { name: "言葉を見てから練習" })).toBeInViewport();
+  await expect(page.getByRole("region", { name: "前回の記録" }).getByText("前回", { exact: true })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "調べてから練習する" })).toBeInViewport();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1))
     .toBe(true);
@@ -105,15 +105,14 @@ test("primary action and progress stay scoped to the selected mode", async ({ pa
   await page.clock.fastForward(65_000);
   await page.getByRole("button", { name: "ホームへ" }).click();
 
-  const progress = page.getByRole("complementary", { name: "トレーニング進捗" });
-  await expect(progress.getByRole("heading", { name: "コンサル用語の前回記録" })).toBeVisible();
-  await expect(progress.getByText("ベストスコア", { exact: true })).toBeVisible();
-  await expect(progress.getByText("日本語 BEST", { exact: true })).toHaveCount(0);
+  const progress = page.getByRole("region", { name: "前回の記録" });
+  await expect(progress.getByText("前回", { exact: true })).toBeVisible();
+  await expect(progress.getByText("自己ベスト", { exact: true })).toBeVisible();
 
   await page.locator("label[data-mode-option]").filter({ hasText: "日本語" }).click();
   await expect(page.getByRole("button", { name: "日本語を60秒練習する" })).toBeVisible();
-  await expect(progress.getByRole("heading", { name: "日本語を始めよう" })).toBeVisible();
-  await expect(progress.getByText("LAST WPM", { exact: true })).toHaveCount(0);
+  await expect(progress.getByText("日本語の記録はまだありません。1回目のスコアがここに出ます。")).toBeVisible();
+  await expect(progress.getByText("前回", { exact: true })).toHaveCount(0);
 });
 
 test("mode progress uses retained history beyond the twenty visible sessions", async ({ page }) => {
@@ -129,14 +128,12 @@ test("mode progress uses retained history beyond the twenty visible sessions", a
   );
   await page.goto("/");
 
-  const progress = page.getByRole("complementary", { name: "トレーニング進捗" });
-  await expect(progress.getByRole("heading", { name: "日本語の前回記録" })).toBeVisible();
-  await expect(progress.getByText("1,200", { exact: true })).toBeVisible();
+  const progress = page.getByRole("region", { name: "前回の記録" });
+  await expect(progress.getByText("1,200点", { exact: true })).toBeVisible();
 
   await page.locator("label[data-mode-option]").filter({ hasText: "コンサル" }).click();
-  await expect(progress.getByRole("heading", { name: "コンサル用語の前回記録" })).toBeVisible();
-  await expect(progress.getByText("9,001", { exact: true })).toBeVisible();
-  await expect(progress.getByText("90", { exact: true })).toBeVisible();
+  await expect(progress.getByText("9,001点", { exact: true })).toBeVisible();
+  await expect(progress.getByText("90 WPM", { exact: true })).toBeVisible();
 });
 
 test("the completed session remains visible when local storage is unavailable", async ({ page }) => {
@@ -151,8 +148,8 @@ test("the completed session remains visible when local storage is unavailable", 
   await page.clock.fastForward(65_000);
   await page.getByRole("button", { name: "ホームへ" }).click();
 
-  const progress = page.getByRole("complementary", { name: "トレーニング進捗" });
-  await expect(progress.getByRole("heading", { name: "日本語の前回記録" })).toBeVisible();
+  const progress = page.getByRole("region", { name: "前回の記録" });
+  await expect(progress.getByText("前回", { exact: true })).toBeVisible();
 });
 
 test("keyboard navigation reaches the primary task before secondary controls", async ({ page, browserName }) => {
@@ -189,5 +186,5 @@ test("Enter starts the mode selected in quick start", async ({ page }) => {
   await page.keyboard.press("Enter");
   await page.clock.fastForward(4_000);
 
-  await expect(page.locator(".prompt-reading")).toHaveText("CONSULTING TERM");
+  await expect(page.locator(".prompt-reading")).toHaveText("コンサル用語");
 });

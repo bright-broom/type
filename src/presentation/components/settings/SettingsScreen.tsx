@@ -16,9 +16,9 @@ type SettingsScreenProps = {
 };
 
 const THEME_LABELS: Record<ThemeId, { label: string; detail: string }> = {
-  noir: { label: "ノワール", detail: "黒を基調に、集中と視認性を高めた既定デザイン" },
-  modern: { label: "ライト", detail: "明るい背景と余白を活かしたモダンデザイン" },
-  classic: { label: "クラシック", detail: "落ち着いた従来配色に近いデザイン" },
+  noir: { label: "ノワール", detail: "夜の藍色を背景にした既定の配色。暗い部屋でもまぶしくありません。" },
+  modern: { label: "ライト", detail: "原稿用紙のような明るい配色。日中の練習向き。" },
+  classic: { label: "クラシック", detail: "朱色の罫線が入った昔ながらの原稿用紙の配色。" },
 };
 
 const DENSITY_LABELS: Record<DisplayDensity, string> = {
@@ -49,7 +49,6 @@ export function SettingsScreen({ appearance, onChange, onBack }: SettingsScreenP
         <button className="text-button" type="button" onClick={onBack}>
           <span>←</span> 戻る
         </button>
-        <span className="section-index">APPEARANCE</span>
         <h1 id="settings-title">表示設定</h1>
         <p>変更はこのデバイスに保存され、すべての画面へすぐ反映されます。</p>
       </header>

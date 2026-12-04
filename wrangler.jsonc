@@ -1,0 +1,12 @@
+// Cloudflare Workers static-asset deployment of the static export (`npm run build:static`).
+// No Worker script runs: every route is prerendered HTML, so requests stay free and unlimited.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "typeloop",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

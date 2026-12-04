@@ -8,7 +8,7 @@ name, Vercel project, or production-domain change.
 
 | Control                  | Required state                                   | Observed state                                          | Evidence / next action                                                                                                            |
 | ------------------------ | ------------------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub merge protection  | Ruleset requires PR and `Full CI`                | **Unavailable** for the current private-repository plan | GitHub Rulesets API returned 403 requiring GitHub Pro or Public visibility. Keep Private and upgrade to Pro before enforcement.   |
+| GitHub merge protection  | Ruleset requires PR and `Full CI`                | **Available but not configured** (repository is public) | The owner adds a `main` ruleset requiring a PR and the `Full CI` check; the API reported zero rulesets on 2026-12-04.             |
 | Vercel Git integration   | `bright-broom/type`, production branch `main`    | Connected                                               | Vercel project API reports the GitHub repository and branch.                                                                      |
 | Vercel automatic Preview | Feature branches do not deploy automatically     | Repository policy prepared                              | `vercel.json` disables `**` and enables `main`; verify with the next feature Branch Push. `**` also matches names containing `/`. |
 | Vercel manual Preview    | Exact Git reference can be built on demand       | Project setting `Automatic`                             | Verified in Vercel Project Settings on 2026-09-01. Do not select `Only build production`; it also skips manual Preview builds.    |
@@ -22,10 +22,17 @@ name, Vercel project, or production-domain change.
 | ----------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Restricted runtime content    | No internal meeting data or re-identifiable stable pseudonyms   | Verified by Codex in Production at `0fb2e63` on 2026-08-24; [main CI evidence](https://github.com/bright-broom/type/actions/runs/32630361708) | The post-merge verifier repeats exact deployment, alias SHA, route, asset, retired-route, and policy checks. |
 | Typing-data minimization      | No prompt text or ordered keystroke timeline in persistence     | Enforced by versioned migration and archive tests                                                                                             | Confirm full CI and independent review.                                                                      |
-| Vulnerability reporting       | Public policy plus a repository-independent private channel     | **Not satisfied**                                                                                                                             | Owner provisions the channel and records an unauthenticated reachability check before general distribution.  |
+| Vulnerability reporting       | Public policy plus a private channel                            | Satisfied on 2026-12-04: repository is public and GitHub private vulnerability reporting is enabled; `SECURITY.md` points to it               | Re-check if repository visibility changes.                                                                   |
 | Repository-history privacy    | No sensitive blobs or unapproved personal author metadata       | **Not satisfied**                                                                                                                             | Follow `docs/public-release-security-review.md`; destructive history treatment requires explicit approval.   |
-| Native GitHub security        | CodeQL, secret scanning, push protection, Dependabot            | Dependabot enabled; other native scanners absent                                                                                              | Enable and record after plan/visibility permits; do not infer from repository files.                         |
+| Native GitHub security        | CodeQL, secret scanning, push protection, Dependabot            | Verified on 2026-12-04 via the repository API: CodeQL, secret scanning, push protection, Dependabot security updates all enabled              | Re-check after a plan or visibility change.                                                                  |
 | Content redistribution rights | Every generated dataset and asset approved for public republish | **Not yet recorded**                                                                                                                          | Owner records provenance/license acceptance before changing repository visibility.                           |
+
+## Service worker shell
+
+Every release that changes hashed `/_next/static` chunks must bump `CACHE_NAME` in
+`public/sw.js`. The worker deliberately refuses uncached static chunks (retired
+content must not be re-fetched), so an unchanged worker keeps serving the previous
+shell's chunk list and new HTML cannot hydrate until the worker reinstalls.
 
 ## Check to select in Vercel
 

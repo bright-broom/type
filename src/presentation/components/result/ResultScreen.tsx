@@ -25,17 +25,14 @@ export function ResultScreen({ result, previousBest, onRetry, onHome, onHistory 
   return (
     <PageShell width="reading" className="result-shell" data-result-root tabIndex={-1}>
       <section className="result-heading">
-        <div className="eyebrow">
-          <span /> SESSION COMPLETE
-        </div>
         <h1>おつかれさまでした。</h1>
-        <p>60秒の集中が、次の速さにつながります。</p>
+        <p>今回の結果です。下の「次の60秒」をひとつだけ意識して、もう1回やってみましょう。</p>
       </section>
 
       <section className="score-card" aria-label="今回の結果">
-        {isBest && <div className="best-ribbon">PERSONAL BEST</div>}
+        {isBest && <div className="best-ribbon">自己ベスト更新</div>}
         <div className="main-score">
-          <span>SCORE</span>
+          <span>スコア</span>
           <strong>{result.score.toLocaleString("ja-JP")}</strong>
         </div>
         <div className="metric-grid">
@@ -78,7 +75,6 @@ export function ResultScreen({ result, previousBest, onRetry, onHome, onHistory 
       {result.weakKeys.length > 0 && (
         <section className="weak-keys" aria-labelledby="weak-title">
           <div>
-            <span className="section-index">FOCUS</span>
             <h2 id="weak-title">次に意識するキー</h2>
           </div>
           <div className="key-list">
@@ -93,7 +89,7 @@ export function ResultScreen({ result, previousBest, onRetry, onHome, onHistory 
       )}
 
       <section className="result-takeaway" aria-labelledby="next-focus-title">
-        <span className="section-index">NEXT FOCUS</span>
+        <span className="section-index">次の60秒</span>
         <div>
           <h2 id="next-focus-title">{nextFocus.title}</h2>
           <p>{nextFocus.detail}</p>
@@ -106,7 +102,7 @@ export function ResultScreen({ result, previousBest, onRetry, onHome, onHistory 
           <kbd>Enter</kbd>
         </button>
         <button className="text-button" type="button" data-focus-key="result-history" onClick={onHistory}>
-          練習履歴 <span aria-hidden="true">→</span>
+          練習履歴
         </button>
         <button className="text-button" type="button" onClick={onHome}>
           ホームへ

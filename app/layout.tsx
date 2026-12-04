@@ -3,6 +3,7 @@ import { appearanceDataAttributes } from "@/src/application/settings/appearance-
 import { DEFAULT_APPEARANCE } from "@/src/application/settings/app-settings";
 import { ServiceWorkerRegistration } from "@/src/presentation/components/pwa/ServiceWorkerRegistration";
 import browserThemeColors from "@/src/presentation/theme/browser-theme-colors.generated.json";
+import { metaContentSecurityPolicy } from "./content-security-policy.ts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,6 +36,10 @@ export default function RootLayout({
   return (
     <html lang="ja" suppressHydrationWarning {...appearanceDataAttributes(DEFAULT_APPEARANCE)}>
       <head>
+        {/* The static export has no response headers inside the iOS shell. */}
+        {process.env.TYPELOOP_STATIC_EXPORT === "1" ? (
+          <meta httpEquiv="Content-Security-Policy" content={metaContentSecurityPolicy()} />
+        ) : null}
         {/* Parser blocking by design: this 1.1 KB same-origin file establishes
             appearance before CSS can paint the invariant static shell. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}

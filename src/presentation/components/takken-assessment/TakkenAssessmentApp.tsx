@@ -30,7 +30,6 @@ export function TakkenAssessmentApp({ experience }: { experience: "practice" | "
   if (currentExperience !== experience) {
     return (
       <PageShell width="assessment" className="assessment-reading-shell assessment-active-elsewhere">
-        <span className="section-index">ACTIVE SESSION</span>
         <h1>進行中のセッションがあります。</h1>
         <p>{currentExperience === "practice" ? "10問演習" : "本番模試"}を先に再開してください。</p>
         <Link className="primary-button" href={currentExperience === "practice" ? "/takken/practice" : "/takken/mock"}>

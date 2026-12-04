@@ -4,7 +4,7 @@ test("the takken hub connects assessment, glossary, and typing", async ({ page }
   await page.goto("/");
   await page.getByRole("link", { name: /宅建試験対策/ }).click();
   await expect(page).toHaveURL(/\/takken$/);
-  await expect(page.getByRole("heading", { name: /覚える。解く。.*また戻る。/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "宅建試験の対策" })).toBeVisible();
   await expect(page.getByRole("link", { name: /10問演習/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /本番模試/ })).toBeVisible();
 
