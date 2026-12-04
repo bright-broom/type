@@ -9,7 +9,7 @@ for (const viewport of CRITICAL_TYPING_VIEWPORTS) {
     const failures = observePageFailures(page);
     await page.goto("/");
 
-    await page.getByRole("button", { name: /コンサル実務辞典を開く/ }).click();
+    await page.getByRole("button", { name: /コンサル実務辞典/ }).click();
     await expect(page.getByRole("heading", { name: "コンサル実務辞典" })).toBeVisible();
     await expect(page.locator(".playbook-shell")).toBeFocused();
     await page
@@ -26,7 +26,7 @@ for (const viewport of CRITICAL_TYPING_VIEWPORTS) {
     await expectNoHorizontalOverflow(page);
     await page.getByRole("button", { name: /ホームへ/ }).click();
 
-    await page.getByRole("button", { name: /宅建試験 完全用語一覧を開く/ }).click();
+    await page.getByRole("button", { name: /宅建用語集/ }).click();
     await expect(page.getByRole("heading", { name: "宅建試験 完全用語一覧" })).toBeVisible();
     const takkenSearch = page.getByRole("searchbox", { name: /キーワード検索/ });
     await takkenSearch.fill("抵当権");

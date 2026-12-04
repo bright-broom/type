@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("the takken hub connects assessment, glossary, and typing", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "宅建試験対策を開く" }).click();
+  await page.getByRole("link", { name: /宅建試験対策/ }).click();
   await expect(page).toHaveURL(/\/takken$/);
   await expect(page.getByRole("heading", { name: /覚える。解く。.*また戻る。/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /10問演習/ })).toBeVisible();

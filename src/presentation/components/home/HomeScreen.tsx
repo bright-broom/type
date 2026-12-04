@@ -195,7 +195,7 @@ export function HomeScreen({
             <span>端末内で検索</span>
           </div>
           <div className={styles.resourceGrid}>
-            <Link className={styles.resourceItem} href="/takken" aria-label="宅建試験対策を開く">
+            <Link className={styles.resourceItem} href="/takken">
               <span>宅建試験対策</span>
               <small>10問演習・本番模試</small>
               <i aria-hidden="true">→</i>
@@ -205,7 +205,6 @@ export function HomeScreen({
               data-focus-key="home-playbook"
               type="button"
               onClick={onShowPlaybook}
-              aria-label="コンサル実務辞典を開く"
             >
               <span>コンサル実務辞典</span>
               <small>327語</small>
@@ -216,7 +215,6 @@ export function HomeScreen({
               data-focus-key="home-takken"
               type="button"
               onClick={onShowTakkenGlossary}
-              aria-label="宅建試験 完全用語一覧を開く"
             >
               <span>宅建用語集</span>
               <small>446語</small>
