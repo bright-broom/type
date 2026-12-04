@@ -48,7 +48,7 @@
     "check:ci": "npm run check:deps && npm run check && npm run check:security"
   },
   "dependencies": {
-    "next": "16.4.6",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -58,8 +58,8 @@
     "@capacitor/core": "8.6.3",
     "@capacitor/ios": "8.6.3",
     "@eslint/js": "9.39.5",
-    "@next/eslint-plugin-next": "16.4.6",
-    "@playwright/test": "1.65.1",
+    "@next/eslint-plugin-next": "16.5.0",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
@@ -69,12 +69,12 @@
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.14.0",
-    "knip": "6.49.0",
-    "prettier": "3.10.1",
+    "globals": "17.15.0",
+    "knip": "6.51.1",
+    "prettier": "3.10.2",
     "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3",
+    "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "yaml": "2.9.1"
   },

@@ -12,6 +12,7 @@
  * writing. Raising one is a deliberate decision that belongs in a pull request.
  */
 
+import { runInNewContext } from "node:vm";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -101,7 +102,13 @@ for (const icon of rasterFiles.filter((file) => /(?:icon|apple-touch)/.test(file
   rows.push([icon.replace(/^public\//, ""), statSync(icon).size, BUDGETS.appIcon]);
 }
 
-function appRouteSize(route) {
+/**
+ * Next.js writes each route's client reference manifest as a script that assigns
+ * `globalThis.__RSC_MANIFEST["<route>/page"]`. Since 16.5 it is minified with a
+ * shared string table, so it is evaluated in an empty sandbox rather than parsed
+ * as JSON. The file is this repository's own build output.
+ */
+function routeManifest(route) {
   const manifestPath = join(
     BUILD_DIR,
     "server",
@@ -109,41 +116,22 @@ function appRouteSize(route) {
     ...route.slice(1).split("/"),
     "page_client-reference-manifest.js",
   );
-  const source = readFileSync(manifestPath, "utf8");
-  const marker = `["${route}/page"] = `;
-  const assignment = source.indexOf(marker);
-  if (assignment < 0) throw new Error(`Cannot parse ${manifestPath}`);
-  const routeManifest = JSON.parse(
-    source
-      .slice(assignment + marker.length)
-      .trim()
-      .replace(/;$/, ""),
-  );
-  const entry = Object.entries(routeManifest.entryJSFiles).find(([key]) => key.endsWith(`/app${route}/page`));
+  const sandbox = { __RSC_MANIFEST: {} };
+  runInNewContext(readFileSync(manifestPath, "utf8"), sandbox, { filename: manifestPath });
+  const manifest = sandbox.__RSC_MANIFEST[`${route}/page`];
+  if (!manifest?.entryJSFiles || !manifest?.entryCSSFiles) throw new Error(`Cannot read ${manifestPath}`);
+  return manifest;
+}
+
+function appRouteSize(route) {
+  const entry = Object.entries(routeManifest(route).entryJSFiles).find(([key]) => key.endsWith(`/app${route}/page`));
   if (!entry) throw new Error(`No client entry for ${route}`);
   return [...new Set(entry[1])].reduce((total, file) => total + sizeOf(file), 0);
 }
 
 function appRouteCss(route) {
-  const manifestPath = join(
-    BUILD_DIR,
-    "server",
-    "app",
-    ...route.slice(1).split("/"),
-    "page_client-reference-manifest.js",
-  );
-  const source = readFileSync(manifestPath, "utf8");
-  const marker = `globalThis.__RSC_MANIFEST["${route}/page"] = `;
-  const assignment = source.indexOf(marker);
-  if (assignment < 0) throw new Error(`Cannot parse CSS entries in ${manifestPath}`);
-  const routeManifest = JSON.parse(
-    source
-      .slice(assignment + marker.length)
-      .trim()
-      .replace(/;$/, ""),
-  );
   return new Set(
-    Object.values(routeManifest.entryCSSFiles)
+    Object.values(routeManifest(route).entryCSSFiles)
       .flat()
       .map(({ path }) => path),
   );
