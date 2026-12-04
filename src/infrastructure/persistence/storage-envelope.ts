@@ -6,6 +6,7 @@ import {
 import type { CompletedSession, SessionTrainingSet } from "../../application/session/session-types.ts";
 import { minimizeCompletedSession } from "../../application/session/session-retention.ts";
 import { isTrainingSet } from "../../domain/prompts/prompt-types.ts";
+import { isDailyScore, summarizeDailyScores, type DailyScore } from "../../domain/analytics/daily-score-calendar.ts";
 
 /**
  * Layout of the single localStorage entry that holds a player's whole history.
@@ -17,6 +18,8 @@ import { isTrainingSet } from "../../domain/prompts/prompt-types.ts";
 export type StorageEnvelope = {
   version: number;
   sessions: CompletedSession[];
+  /** Per-day best score and count; outlives the 50 detailed session rows. */
+  dailyScores: DailyScore[];
   settings: AppSettings;
 };
 
@@ -26,6 +29,7 @@ export function emptyEnvelope(): StorageEnvelope {
   return {
     version: STORAGE_VERSION,
     sessions: [],
+    dailyScores: [],
     settings: { ...DEFAULT_APP_SETTINGS },
   };
 }
@@ -168,9 +172,14 @@ export function migrateEnvelope(payload: unknown): StorageEnvelope {
   const sessions = Array.isArray(record.sessions)
     ? record.sessions.map(normalizeStoredSession).filter((session): session is CompletedSession => session !== null)
     : [];
+  // Envelopes written before the calendar existed are backfilled from their sessions.
+  const dailyScores = Array.isArray(record.dailyScores)
+    ? record.dailyScores.filter(isDailyScore)
+    : summarizeDailyScores(sessions);
   return {
     version: STORAGE_VERSION,
     sessions,
+    dailyScores,
     settings: normalizeAppSettings(record.settings),
   };
 }

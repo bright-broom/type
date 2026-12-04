@@ -170,3 +170,40 @@ test("persists settings and treats unavailable storage as non-fatal", async () =
   await assert.doesNotReject(repository.save(session("safe", 1)));
   assert.deepEqual(await repository.getRecent(10), []);
 });
+
+test("daily summaries outlive the capped detailed session list", async () => {
+  const storage = new MemoryStorage();
+  const repository = new LocalSessionRepository();
+  useStorage(storage);
+  const DAY_MS = 86_400_000;
+  const base = new Date(2026, 0, 1, 12).getTime();
+
+  for (let index = 0; index < 55; index += 1) {
+    await repository.save({ ...session(`d-${index}`, index), endedAt: base + index * DAY_MS });
+  }
+  await repository.save({ ...session("d-late", 999), endedAt: base + 54 * DAY_MS + 1_000 });
+
+  assert.equal((await repository.getAll()).length, 50);
+  const daily = await repository.getDailyScores();
+  assert.equal(daily.length, 55);
+  assert.deepEqual(
+    daily.find((score) => score.dateKey === "2026-01-01"),
+    { dateKey: "2026-01-01", day: 1, bestScore: 0, sessionCount: 1 },
+  );
+  const latest = daily[0];
+  assert.equal(latest?.bestScore, 999);
+  assert.equal(latest?.sessionCount, 2);
+});
+
+test("envelopes written before the calendar backfill daily scores from sessions", async () => {
+  const storage = new MemoryStorage();
+  useStorage(storage);
+  const endedAt = new Date(2026, 4, 3, 9).getTime();
+  storage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ version: 2, sessions: [{ ...session("old-1", 120), endedAt }], settings: { soundEnabled: true } }),
+  );
+
+  const daily = await new LocalSessionRepository().getDailyScores();
+  assert.deepEqual(daily, [{ dateKey: "2026-05-03", day: 3, bestScore: 120, sessionCount: 1 }]);
+});

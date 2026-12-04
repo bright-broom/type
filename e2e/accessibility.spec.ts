@@ -124,6 +124,14 @@ const screens: ReadonlyArray<AccessibilityScreen> = [
       await page.getByRole("heading", { name: /本番と同じ時間配分で/ }).waitFor();
     },
   },
+  {
+    name: "history calendar",
+    open: async (page) => {
+      await finishSession(page);
+      await page.getByRole("button", { name: /記録を見る|履歴/ }).click();
+      await page.getByRole("heading", { name: "日々のスコア" }).waitFor();
+    },
+  },
 ];
 
 const representativeThemeScreens = screens.filter(

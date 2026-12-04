@@ -3,6 +3,7 @@
 import { lazy } from "react";
 import type { AppearanceSettings } from "../../../application/settings/app-settings.ts";
 import type { CompletedSession } from "../../../application/session/session-types.ts";
+import type { DailyScore } from "../../../domain/analytics/daily-score-calendar.ts";
 import type { TrainingSet } from "../../../domain/prompts/prompt-types.ts";
 import type { AppOverlay } from "../../hooks/useAppRoute.ts";
 import { HistoryScreen } from "../history/HistoryScreen.tsx";
@@ -21,6 +22,7 @@ type ReferenceOverlayProps = {
   appearance: AppearanceSettings;
   appearanceReady: boolean;
   sessions: ReadonlyArray<CompletedSession>;
+  dailyScores: ReadonlyArray<DailyScore>;
   onAppearanceChange: (appearance: AppearanceSettings) => void;
   onBack: () => void;
   onSave: () => Promise<boolean>;
@@ -32,6 +34,7 @@ export function ReferenceOverlay({
   appearance,
   appearanceReady,
   sessions,
+  dailyScores,
   onAppearanceChange,
   onBack,
   onSave,
@@ -48,7 +51,7 @@ export function ReferenceOverlay({
     return <SettingsScreen appearance={appearance} onChange={onAppearanceChange} onBack={onBack} />;
   }
   if (overlay === "history") {
-    return <HistoryScreen sessions={sessions} onBack={onBack} onSave={onSave} />;
+    return <HistoryScreen sessions={sessions} dailyScores={dailyScores} onBack={onBack} onSave={onSave} />;
   }
   return overlay === "takken" ? (
     <TakkenGlossary onBack={onBack} onStart={() => onStart("takken")} />

@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { CompletedSession } from "../../../application/session/session-types.ts";
+import { localDateKey, type DailyScore } from "../../../domain/analytics/daily-score-calendar.ts";
 import { PageShell } from "../layout/PageShell.tsx";
+import { HistoryCalendar } from "./HistoryCalendar.tsx";
 import styles from "./HistoryScreen.module.css";
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("ja-JP", {
@@ -14,11 +16,20 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("ja-JP", {
 
 type HistoryScreenProps = {
   sessions: ReadonlyArray<CompletedSession>;
+  dailyScores: ReadonlyArray<DailyScore>;
   onBack: () => void;
   onSave: () => Promise<boolean>;
 };
 
-export function HistoryScreen({ sessions, onBack, onSave }: HistoryScreenProps) {
+export function HistoryScreen({ sessions: allSessions, dailyScores, onBack, onSave }: HistoryScreenProps) {
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth(), 1);
+  });
+  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
+  const sessions = selectedDateKey
+    ? allSessions.filter((session) => localDateKey(session.endedAt) === selectedDateKey)
+    : allSessions;
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const bestWpm = sessions.reduce((best, session) => Math.max(best, session.metrics.wpm), 0);
   const averageWpm = sessions.length
@@ -83,8 +94,21 @@ export function HistoryScreen({ sessions, onBack, onSave }: HistoryScreenProps) 
           </p>
         </section>
       ) : null}
+      {dailyScores.length > 0 ? (
+        <HistoryCalendar
+          dailyScores={dailyScores}
+          visibleMonth={visibleMonth}
+          selectedDateKey={selectedDateKey}
+          onChangeMonth={setVisibleMonth}
+          onSelectDate={setSelectedDateKey}
+        />
+      ) : null}
       {sessions.length === 0 ? (
-        <p className={styles.empty}>まだ記録がありません。</p>
+        <p className={styles.empty}>
+          {selectedDateKey
+            ? "この日の詳しい記録は保存期間（直近50回）を過ぎています。最高スコアと回数はカレンダーに残ります。"
+            : "まだ記録がありません。"}
+        </p>
       ) : (
         <div className={styles.table} role="table" aria-label="直近の練習履歴">
           <div className={`${styles.row} ${styles.labels}`} role="row">
