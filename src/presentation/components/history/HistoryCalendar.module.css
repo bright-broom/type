@@ -1,0 +1,113 @@
+.calendar {
+  margin-top: var(--space-5);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: var(--modern-section-heading-size);
+}
+
+.heading p {
+  margin: var(--space-1) 0 0;
+  color: var(--content-muted);
+  font-size: var(--font-caption);
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.navigation button {
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  border: var(--modern-border);
+  border-radius: var(--modern-small-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.navigation strong {
+  min-width: 8em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.navigation .today {
+  padding-inline: var(--space-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-0);
+}
+
+.weekday {
+  padding-block: var(--space-1);
+  color: var(--content-muted);
+  font-size: var(--font-micro);
+  text-align: center;
+}
+
+.day {
+  min-height: calc(var(--tap-target) * 1.4);
+  border: var(--modern-border);
+  border-radius: var(--modern-small-radius);
+  padding: var(--space-1);
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  background: transparent;
+  color: var(--content-muted);
+  font: inherit;
+  font-size: var(--font-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.day:disabled {
+  opacity: 0.55;
+}
+
+.day[data-has-score] {
+  background: rgb(var(--accent-soft-rgb) / 18%);
+  color: var(--content-primary);
+  cursor: pointer;
+}
+
+.day[data-today] {
+  border-color: var(--content-primary);
+}
+
+.day[aria-pressed="true"] {
+  outline: var(--modern-focus-outline);
+  outline-offset: calc(var(--space-0) * -1);
+}
+
+.day strong {
+  font-size: var(--font-label);
+}
+
+.day small {
+  margin-left: var(--space-0);
+  color: var(--content-muted);
+  font-size: var(--font-micro);
+  font-weight: 500;
+}
+
+.empty {
+  border-color: transparent;
+}

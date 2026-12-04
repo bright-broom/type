@@ -15,6 +15,8 @@ type HomeScreenProps = {
   onShowTakkenGlossary: () => void;
   onShowHistory: () => void;
   aborted: boolean;
+  startPending?: boolean;
+  startError?: string | null;
 };
 
 const MODES: ReadonlyArray<{
@@ -26,6 +28,7 @@ const MODES: ReadonlyArray<{
   { id: "consulting", label: "コンサル", detail: "実務用語" },
   { id: "takken", label: "宅建", detail: "試験用語" },
   { id: "git", label: "Git", detail: "公式コマンド" },
+  { id: "tokyo", label: "東京地名", detail: "駅・川・公園など" },
 ];
 
 const MODE_LABELS: Record<SessionTrainingSet, string> = {
@@ -33,6 +36,7 @@ const MODE_LABELS: Record<SessionTrainingSet, string> = {
   consulting: "コンサル用語",
   takken: "宅建用語",
   git: "Gitコマンド",
+  tokyo: "東京地名",
   retired: "終了したモード",
 };
 
@@ -47,6 +51,8 @@ export function HomeScreen({
   onShowTakkenGlossary,
   onShowHistory,
   aborted,
+  startPending = false,
+  startError = null,
 }: HomeScreenProps) {
   const selectedModeLabel = MODE_LABELS[selectedMode];
   const progressHistory = [...history, ...retainedHistory].filter(
@@ -113,14 +119,24 @@ export function HomeScreen({
             ))}
           </fieldset>
           <div className={styles.startRow}>
-            <button className={`primary-button ${styles.startButton}`} type="button" onClick={onStart}>
-              <span>{selectedModeLabel}を60秒練習する</span>
+            <button
+              className={`primary-button ${styles.startButton}`}
+              type="button"
+              onClick={onStart}
+              disabled={startPending}
+            >
+              <span>{startPending ? "データを読み込んでいます…" : `${selectedModeLabel}を60秒練習する`}</span>
               <kbd>Enter</kbd>
             </button>
             <p>
               {selectedModeLabel}を選択中 <i aria-hidden="true" /> 記録は端末内に保存
             </p>
           </div>
+          {startError ? (
+            <p className={styles.notice} role="alert">
+              {startError}
+            </p>
+          ) : null}
         </section>
       </section>
 

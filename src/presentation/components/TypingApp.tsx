@@ -170,6 +170,7 @@ export function TypingApp({ initialOverlay = "none" }: { initialOverlay?: AppOve
             appearance={appearance}
             appearanceReady={browserReady}
             sessions={session.history}
+            dailyScores={session.dailyScores}
             onAppearanceChange={updateAppearance}
             onBack={closeOverlay}
             onSave={saveHistory}
@@ -213,6 +214,8 @@ export function TypingApp({ initialOverlay = "none" }: { initialOverlay?: AppOve
           onShowTakkenGlossary={() => navigateOverlay("takken", "push", "home-takken")}
           onShowHistory={() => navigateOverlay("history", "push", "home-history")}
           aborted={session.clock.status === "aborted"}
+          startPending={session.startPending}
+          startError={session.startError}
         />
       )}
       <TypingInput inputRef={typingFieldRef} active={active} onText={session.typeText} />

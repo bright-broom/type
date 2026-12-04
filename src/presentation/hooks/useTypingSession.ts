@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { createPromptSelector } from "../../domain/prompts/prompt-selector.ts";
 import type { PromptSelector } from "../../domain/prompts/prompt-selector.ts";
+import { addDailyScore, type DailyScore } from "../../domain/analytics/daily-score-calendar.ts";
 import type { TrainingSet } from "../../domain/prompts/prompt-types.ts";
 import { calculateMetrics } from "../../domain/scoring/metrics.ts";
 import { getTypingGuide } from "../../domain/typing/romanization-engine.ts";
 import { JAPANESE_PROMPTS } from "../../content/japanese/japanese-prompts.ts";
-import { byTrainingSet, TRAINING_SET_PROMPTS, TRAINING_SETS } from "../../content/training-set-catalog.ts";
+import { byTrainingSet, TRAINING_SETS } from "../../content/training-set-catalog.ts";
+import { useTrainingSetSelectors } from "./useTrainingSetSelectors.ts";
 import { LocalSessionRepository } from "../../infrastructure/persistence/local-session-repository.ts";
 import { WebAudioService } from "../../infrastructure/audio/audio-service.ts";
 import { createSessionId } from "../../infrastructure/identity/browser-session-id.ts";
@@ -51,9 +52,8 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
   const [clock, dispatch] = useReducer(sessionClock.sessionTransition, undefined, () =>
     sessionClock.createSessionState(),
   );
-  const [selectors] = useState<Record<TrainingSet, PromptSelector>>(() =>
-    byTrainingSet((set) => createPromptSelector(TRAINING_SET_PROMPTS[set])),
-  );
+  const selectorLoader = useTrainingSetSelectors();
+  const { selectors, load: loadSelector } = selectorLoader;
   const firstPrompt = JAPANESE_PROMPTS[0];
   const [typingSession, setTypingSession] = useState<TypingSessionState>(() =>
     createTypingSessionState(firstPrompt, "japanese"),
@@ -62,6 +62,7 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
   const [result, setResult] = useState<Session.CompletedSession | null>(null);
   const [history, setHistory] = useState<Session.CompletedSession[]>([]);
   const [retainedHistory, setRetainedHistory] = useState<Session.CompletedSession[]>([]);
+  const [dailyScores, setDailyScores] = useState<DailyScore[]>([]);
   const [bests, setBests] = useState<Record<TrainingSet, Session.CompletedSession | null>>(() =>
     byTrainingSet(() => null),
   );
@@ -81,12 +82,14 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
     Promise.all([
       runtime.repository.getRecent(RECENT_SESSIONS_SHOWN),
       runtime.repository.getAll(),
+      runtime.repository.getDailyScores(),
       Promise.all(TRAINING_SETS.map(async (set) => [set, await runtime.repository.getBest(set)] as const)),
       runtime.repository.getSettings(),
     ])
-      .then(([recent, retained, bestPerSet, storedSettings]) => {
+      .then(([recent, retained, storedDailyScores, bestPerSet, storedSettings]) => {
         setHistory(recent);
         setRetainedHistory(retained);
+        setDailyScores(storedDailyScores);
         setBests(Object.fromEntries(bestPerSet) as Record<TrainingSet, Session.CompletedSession | null>);
         setSettings(storedSettings);
         runtime.audio.setEnabled(storedSettings.soundEnabled);
@@ -119,9 +122,8 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [runtime]);
 
-  const start = useCallback(
-    (requestedSet: TrainingSet = "japanese") => {
-      const selector = selectors[requestedSet];
+  const begin = useCallback(
+    (selector: PromptSelector, requestedSet: TrainingSet) => {
       selector.reset();
       const next = selector.next();
       const time = runtime.monotonicNow();
@@ -134,7 +136,22 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
       setNow(time);
       dispatch({ type: "START", now: time });
     },
-    [commitTypingSession, runtime, selectors],
+    [commitTypingSession, runtime],
+  );
+
+  /** Bundled sets start synchronously; lazily loaded sets start once their data arrives. */
+  const start = useCallback(
+    (requestedSet: TrainingSet = "japanese") => {
+      const loaded = selectors.get(requestedSet);
+      if (loaded) {
+        begin(loaded, requestedSet);
+        return;
+      }
+      void loadSelector(requestedSet).then((selector) => {
+        if (selector) begin(selector, requestedSet);
+      });
+    },
+    [begin, loadSelector, selectors],
   );
 
   useEffect(() => {
@@ -154,6 +171,7 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
     });
     setResult(session);
     setHistory((current) => [session, ...current].slice(0, RECENT_SESSIONS_SHOWN));
+    setDailyScores((current) => addDailyScore(current, session));
     setBests((current) => {
       const previous = current[typingSession.trainingSet];
       return {
@@ -182,7 +200,8 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
         state: current,
         attempt: attemptRef.current,
         text,
-        selectNextPrompt: () => selectors[current.trainingSet].next(),
+        // A session only starts after its selector exists, so this lookup cannot miss.
+        selectNextPrompt: () => selectors.get(current.trainingSet)!.next(),
         now: runtime.monotonicNow,
       });
       if (transition.state !== current) commitTypingSession(transition.state);
@@ -241,6 +260,9 @@ export function useTypingSession(dependencies?: TypingSessionDependencies) {
     result,
     history,
     retainedHistory,
+    dailyScores,
+    startPending: selectorLoader.pending,
+    startError: selectorLoader.error,
     best: bests[typingSession.trainingSet],
     bests,
     settings,

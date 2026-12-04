@@ -13,14 +13,26 @@ import { GIT_COMMAND_PROMPTS } from "./git/git-commands.ts";
  * entry here — selectors, personal bests, and persistence lookups all derive from
  * this map, so no other wiring changes.
  */
-export const TRAINING_SET_PROMPTS: Record<TrainingSet, ReadonlyArray<TypingPrompt>> = {
+export const EAGER_TRAINING_SET_PROMPTS = {
   japanese: JAPANESE_PROMPTS,
   consulting: CONSULTING_PROMPTS,
   takken: TAKKEN_PROMPTS,
   git: GIT_COMMAND_PROMPTS,
-};
+} satisfies Partial<Record<TrainingSet, ReadonlyArray<TypingPrompt>>>;
+
+export function eagerTrainingSetPrompts(trainingSet: TrainingSet): ReadonlyArray<TypingPrompt> | undefined {
+  return (EAGER_TRAINING_SET_PROMPTS as Partial<Record<TrainingSet, ReadonlyArray<TypingPrompt>>>)[trainingSet];
+}
 
 export const TRAINING_SETS: ReadonlyArray<TrainingSet> = TRAINING_SET_IDS;
+
+export async function loadTrainingSetPrompts(trainingSet: TrainingSet): Promise<ReadonlyArray<TypingPrompt>> {
+  // 7,000+ place names are loaded only when the Tokyo mode is chosen.
+  if (trainingSet === "tokyo") {
+    return (await import("./tokyo/tokyo-place-prompts.ts")).TOKYO_PLACE_PROMPTS;
+  }
+  return eagerTrainingSetPrompts(trainingSet) ?? [];
+}
 
 /** Build a record keyed by every catalogued training set. */
 export function byTrainingSet<Value>(create: (trainingSet: TrainingSet) => Value): Record<TrainingSet, Value> {
