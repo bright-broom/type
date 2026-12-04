@@ -237,6 +237,7 @@ test("CI keeps a visible backstop against direct default-branch pushes", async (
   assert.match(policyJob, /commits\/\$\{SHA\}\/pulls/);
   assert.match(policyJob, /pulls\.some/);
   assert.doesNotMatch(policyJob, /jq --exit-status/);
+  assert.match(policyJob, /defaults:\s+run:\s+(?:#.*\s+)*shell: bash/, "container steps use bash-only syntax");
   assert.match(policyJob, /Direct pushes to \$\{BASE_BRANCH\} are prohibited/);
 });
 

@@ -35,14 +35,14 @@ const screens: ReadonlyArray<AccessibilityScreen> = [
   {
     name: "consulting playbook",
     open: async (page) => {
-      await page.getByRole("button", { name: /コンサル実務辞典を開く/ }).click();
+      await page.getByRole("button", { name: /コンサル実務辞典/ }).click();
       await page.getByRole("heading", { name: "コンサル実務辞典" }).waitFor();
     },
   },
   {
     name: "takken glossary",
     open: async (page) => {
-      await page.getByRole("button", { name: /宅建試験 完全用語一覧を開く/ }).click();
+      await page.getByRole("button", { name: /宅建用語集/ }).click();
       await page.getByRole("heading", { name: /宅建試験/ }).waitFor();
     },
   },
